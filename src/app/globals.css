@@ -56,3 +56,12 @@ input[type="checkbox"]::before {
 input[type="checkbox"]:checked::before {
   transform: scale(1);
 }
+
+/* Sur ces photos studio, le blanc se fond dans le décor par multiplication.
+   Remplacer aussi l’ombre rectangulaire appliquée aux images opaques. */
+img[src^="/assets/catalogue/sony-16-35-gm/"],
+img[src^="/assets/catalogue/canon-rf-24-70/"],
+img[src^="/assets/catalogue/ray-ban-meta-gen-3-wayfarer/"] {
+  mix-blend-mode: multiply;
+  filter: brightness(1.075);
+}

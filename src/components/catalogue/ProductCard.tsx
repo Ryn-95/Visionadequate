@@ -32,7 +32,7 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
         <img
           src={product.imageUrl}
           alt={product.model}
-          loading="eager"
+          loading="lazy"
           decoding="async"
           className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
         />

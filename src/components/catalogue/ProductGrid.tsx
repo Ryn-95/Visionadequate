@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Product } from "@/data/products";
 import { ProductCard } from "./ProductCard";
@@ -12,9 +11,6 @@ interface ProductGridProps {
 }
 
 export function ProductGrid({ products, viewMode }: ProductGridProps) {
-  const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? products : products.slice(0, 12);
-  const remaining = products.length - visible.length;
 
   if (products.length === 0) {
     return (
@@ -45,22 +41,12 @@ export function ProductGrid({ products, viewMode }: ProductGridProps) {
           animate="visible"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#111]"
         >
-          {visible.map((product) => (
+          {products.map((product) => (
             <ProductCard key={product.id} product={product} viewMode={viewMode} />
           ))}
         </motion.div>
       </AnimatePresence>
 
-      {remaining > 0 && (
-        <div className="mt-32 flex flex-col items-center justify-center">
-          <button type="button" onClick={() => setExpanded(true)} className="bg-transparent border-b border-[#111] text-[#111] hover:opacity-50 pb-2 text-[11px] font-bold uppercase tracking-[0.2em] transition-opacity mb-6">
-            Charger l&apos;inventaire complet
-          </button>
-          <span className="font-mono text-[9px] text-[#888] uppercase tracking-[0.2em]">
-            ({remaining} {remaining === 1 ? 'référence restante' : 'références restantes'})
-          </span>
-        </div>
-      )}
     </div>
   );
 }

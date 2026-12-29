@@ -433,8 +433,8 @@ export const products: Product[] = [
     agencyFee: 3.33,
     available: true,
     badge: 'NOUVEAU',
-    imageUrl: '/assets/catalogue/nanlite-pavotube-ii-30c/1.jpg',
-    gallery: ['/assets/catalogue/nanlite-pavotube-ii-30c/1.jpg'],
+    imageUrl: '/assets/catalogue/nanlite-pavotube-ii-30c/transparent.png',
+    gallery: ['/assets/catalogue/nanlite-pavotube-ii-30c/transparent.png'],
   },
   {
     id: 'panasonic-lumix-s-pro-24-70',
