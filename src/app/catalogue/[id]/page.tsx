@@ -3,77 +3,78 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowLeft, ArrowUpRight, CheckCircle2, HelpCircle, PackageOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { useState, useRef } from "react";
 import { products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import Image from "next/image";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
-import { fullPrice, fraisAgence, formatEuro } from "@/lib/pricing";
+import { formatEuro } from "@/lib/pricing";
 
 const PRODUCTS_DATA: Record<string, any> = {
   "sony-a7iv": {
-    name: "Sony A7IV", brand: "Sony", price: "65", status: "Disponible",
+    name: "Sony A7IV", brand: "Sony", status: "Disponible",
     images: ["/assets/materielsdetails/1-sony-a7iv/1-sony-a7iv-.webp", "/assets/materielsdetails/1-sony-a7iv/1-ii--sony-a7iv-.webp", "/assets/materielsdetails/1-sony-a7iv/1-iii-sony-a7iv.webp"],
     desc: "Appareil photo hybride plein format 33 MP, parfait pour la vidéo et la photo. Autofocus ultra-rapide et suivi des yeux.",
     specs: [["Capteur", "Plein format Exmor R 33 MP"], ["Résolution", "4K 60p"], ["Autofocus", "Hybride rapide avec suivi en temps réel"], ["Poids", "658 g"]]
   },
   "sony-fx3": {
-    name: "Sony FX3", brand: "Sony", price: "120", status: "En location",
+    name: "Sony FX3", brand: "Sony", status: "En location",
     images: ["/assets/Sony FX3deface.png", "/assets/Sony FX3dederriere.png", "/assets/Sony FX3den haut.png"],
     desc: "Caméra cinéma compacte plein format, idéale pour les tournages solo et les petites équipes.",
     specs: [["Capteur", "Plein format 4K"], ["Dynamique", "15+ stops"], ["Monture", "E-Mount"], ["Poids", "715 g"]]
   },
   "sony-a7siii": {
-    name: "Sony A7S III", brand: "Sony", price: "80", status: "Disponible",
+    name: "Sony A7S III", brand: "Sony", status: "Disponible",
     images: ["/assets/materielsdetails/12-sony-a7siii/12-i.webp", "/assets/materielsdetails/12-sony-a7siii/12-ii.webp", "/assets/materielsdetails/12-sony-a7siii/12-iii.webp"],
     desc: "Le roi de la basse lumière. Hybride plein format optimisé pour la vidéo 4K à haute fréquence d'images.",
     specs: [["Capteur", "Exmor R 12.1 MP"], ["Vidéo", "4K 120p"], ["Dynamique", "15 stops"], ["Sensibilité", "ISO 40-409600"]]
   },
   "sony-a7v": {
-    name: "Sony A7RV", brand: "Sony", price: "75", status: "Disponible",
+    name: "Sony A7V", brand: "Sony", status: "Disponible",
     images: ["/assets/materielsdetails/13-sony-a7v/13-i.jpg", "/assets/materielsdetails/13-sony-a7v/13-ii.jpg.webp", "/assets/materielsdetails/13-sony-a7v/13-iii.jpg.webp"],
-    desc: "Résolution ultime avec un capteur de 61 MP et un nouvel autofocus basé sur l'IA.",
-    specs: [["Capteur", "Plein format 61 MP"], ["Vidéo", "8K 24p"], ["Autofocus", "IA avancée"], ["Écran", "Inclinable 4 axes"]]
+    desc: "Hybride plein format Sony pour les prises de vue photo et vidéo.",
+    specs: [["Capteur", "Plein format"], ["Modèle", "A7V"]]
   },
   "sony-14mm-gm": {
-    name: "Sony 14mm GM", brand: "Sony", price: "35", status: "Maintenance",
+    name: "Sony 14mm GM", brand: "Sony", status: "Maintenance",
     images: ["/assets/materielsdetails/14-sony-14-mm-gm-i/14-i.jpg.webp", "/assets/materielsdetails/14-sony-14-mm-gm-i/14-ii.jpg.webp", "/assets/materielsdetails/14-sony-14-mm-gm-i/14-iii.jpg.webp"],
     desc: "Optique ultra grand-angle lumineuse, idéale pour l'astrophotographie, l'architecture et le paysage.",
     specs: [["Focale", "14mm"], ["Ouverture", "f/1.8"], ["Monture", "E-Mount"], ["Série", "G Master"]]
   },
   "dji-rs3-mini": {
-    name: "DJI RS3 Mini", brand: "DJI", price: "25", status: "Disponible",
+    name: "DJI RS3 Mini", brand: "DJI", status: "Disponible",
     images: ["/assets/materielsdetails/15-rs3-mini-dji/15-i-.jpg", "/assets/materielsdetails/15-rs3-mini-dji/15-ii.jpg", "/assets/materielsdetails/15-rs3-mini-dji/15-iii-.jpg"],
     desc: "Stabilisateur léger pour appareils hybrides, offrant une charge utile suffisante pour la plupart des configurations.",
     specs: [["Charge utile", "Jusqu'à 2 kg"], ["Poids", "795 g"], ["Autonomie", "10 heures"], ["Bluetooth", "Contrôle obturateur"]]
   },
   "sony-24-70-gm-ii": {
-    name: "Objectif 24-70 GM II", brand: "Sony", price: "45", status: "Disponible",
+    name: "Objectif 24-70 GM II", brand: "Sony", status: "Disponible",
     images: ["/assets/materielsdetails/2-objectif-24-70-gm-ii/2-i-.jpg.webp", "/assets/materielsdetails/2-objectif-24-70-gm-ii/2-ii.jpg.webp", "/assets/materielsdetails/2-objectif-24-70-gm-ii/2-iii.jpg.webp"],
     desc: "Zoom standard professionnel de deuxième génération, plus léger et plus net.",
     specs: [["Focales", "24-70mm"], ["Ouverture", "f/2.8 constant"], ["Monture", "E-Mount"], ["Poids", "695 g"]]
   },
   "osmo-pocket-3": {
-    name: "Osmo Pocket 3", brand: "DJI", price: "30", status: "Disponible",
+    name: "Osmo Pocket 3", brand: "DJI", status: "Disponible",
     images: ["/assets/materielsdetails/4-osmo-pocket-3/4-i-.webp", "/assets/materielsdetails/4-osmo-pocket-3/4-ii-.webp"],
     desc: "Caméra à nacelle miniature avec un capteur 1 pouce, idéale pour le vlogging et les tournages dynamiques.",
     specs: [["Capteur", "CMOS 1 pouce"], ["Résolution", "4K 120p"], ["Stabilisation", "Mécanique 3 axes"], ["Écran", "Rotatif 2 pouces"]]
   },
   "dji-mini-4-pro": {
-    name: "DJI Mini 4 Pro", brand: "DJI", price: "50", status: "Disponible",
+    name: "DJI Mini 4 Pro", brand: "DJI", status: "Disponible",
     images: ["/assets/materielsdetails/5-dji-mini-4-pro/5-i-.jpg", "/assets/materielsdetails/5-dji-mini-4-pro/5-ii.jpg", "/assets/materielsdetails/5-dji-mini-4-pro/5-iii-.jpg"],
     desc: "Drone miniature de moins de 250g, doté d'une détection d'obstacles omnidirectionnelle et d'une caméra 4K/60fps HDR.",
     specs: [["Poids", "< 249 g"], ["Capteur", "CMOS 1/1.3 pouce"], ["Vidéo", "4K 60fps HDR"], ["Autonomie", "34 minutes"]]
   },
   "dji-rs3": {
-    name: "DJI RS3", brand: "DJI", price: "55", status: "Disponible",
+    name: "DJI RS3", brand: "DJI", status: "Disponible",
     images: ["/assets/materielsdetails/6---dji-rs3/6-i-.jpg", "/assets/materielsdetails/6---dji-rs3/6-ii.jpg"],
     desc: "Stabilisateur professionnel avec verrouillage automatique des axes pour une mise en place instantanée.",
     specs: [["Charge utile", "Jusqu'à 3 kg"], ["Poids", "1.3 kg"], ["Verrouillage", "Automatique"], ["Autonomie", "12 heures"]]
   },
   "insta-360-x3": {
-    name: "Insta 360 X3", brand: "Insta360", price: "25", status: "Disponible",
+    name: "Insta 360 X3", brand: "Insta360", status: "Disponible",
     images: ["/assets/materielsdetails/8-insta-360-x3/8-i-.jpg", "/assets/materielsdetails/8-insta-360-x3/8-ii-.webp", "/assets/materielsdetails/8-insta-360-x3/8-iii.jpg"],
     desc: "Caméra d'action 360° avec deux capteurs 1/2 pouce, capturant des vidéos 5.7K immersives.",
     specs: [["Capteurs", "Double 1/2 pouce"], ["Résolution", "5.7K 360°"], ["Étanchéité", "10 m"], ["Écran", "Tactile 2.29 pouces"]]
@@ -81,37 +82,37 @@ const PRODUCTS_DATA: Record<string, any> = {
 ,
 
   "filtre-nd-freewell": {
-    name: "Filtre ND Variable", brand: "Freewell", price: "10", status: "Disponible",
+    name: "Filtre ND magnétique", brand: "Freewell", status: "Disponible",
     images: ["/assets/MATERIELS 2/Freewel Filtre Nd/Freewel.jpg", "/assets/MATERIELS 2/Freewel Filtre Nd/3 - freewel .jpg"],
     desc: "Filtre ND variable de haute qualité pour contrôler l'exposition en vidéo.",
     specs: [["Type", "Variable"], ["Densité", "ND8 à ND1000"], ["Fixation", "Magnétique"]]
   },
   "trepied-joby": {
-    name: "Trépied Joby", brand: "Joby", price: "5", status: "Disponible",
+    name: "Trépied Joby", brand: "Joby", status: "Disponible",
     images: ["/assets/MATERIELS 2/Trépied/1 Joby .jpg", "/assets/MATERIELS 2/Trépied/2 - Joby.jpg", "/assets/MATERIELS 2/Trépied/3 - Joby.jpg"],
     desc: "Trépied flexible et robuste, idéal pour les vlogs et les installations créatives.",
     specs: [["Type", "Flexible"], ["Poids max", "3 kg"], ["Matériau", "Plastique ABS / Métal"]]
   },
   "cage-sony-a7iv": {
-    name: "Cage A7IV / A7S3", brand: "SmallRig", price: "10", status: "Disponible",
+    name: "Cage A7IV / A7S3", brand: "SmallRig", status: "Disponible",
     images: ["/assets/MATERIELS 2/SmallRight Cage/1 - SmallRight Cage A7IV, A7S3.jpg", "/assets/MATERIELS 2/SmallRight Cage/2 - SmallRight Cage .jpg", "/assets/MATERIELS 2/SmallRight Cage/3 - SmallRight Cage .jpg"],
     desc: "Cage de protection et de montage pour Sony A7IV et A7S III. Offre de multiples points de fixation.",
     specs: [["Matériau", "Alliage d'aluminium"], ["Compatibilité", "Sony A7IV, A7S III"], ["Fixations", "1/4\"", "3/8\"", "Griffe froide"]]
   },
   "carte-sd-128": {
-    name: "Carte SD Sony 128GB", brand: "Sony", price: "30", status: "Disponible",
+    name: "Carte SD Sony 128GB", brand: "Sony", status: "Disponible",
     images: ["/assets/materiels/11-sd-iii-.jpg"],
     desc: "Carte mémoire SDXC ultra-rapide pour l'enregistrement vidéo 4K et 8K.",
     specs: [["Capacité", "128 GB"], ["Vitesse lecture", "300 MB/s"], ["Classe", "V90"]]
   },
   "carte-sd-angelbird-128": {
-    name: "Carte SD Angelbird 128GB", brand: "Angelbird", price: "25", status: "Disponible",
+    name: "Carte SD Angelbird 128GB", brand: "Angelbird", status: "Disponible",
     images: ["/assets/MATERIELS 2/CARTE SD/1 - ANGELBIRD 128GB.JPG"],
     desc: "Carte mémoire SDXC V90 haute performance, conçue pour les flux de travail vidéo exigeants.",
     specs: [["Capacité", "128 GB"], ["Vitesse", "300 MB/s"], ["Classe", "V90"]]
   },
   "dji-mic-2": {
-    name: "DJI Mic 2", brand: "DJI", price: "35", status: "Disponible",
+    name: "DJI Mic 2", brand: "DJI", status: "Disponible",
     images: [
       "/assets/MATERIELS 2/DJI Mic 2/dji-mic-2-1.jpg",
       "/assets/MATERIELS 2/DJI Mic 2/dji-mic-2-2.jpg",
@@ -121,7 +122,7 @@ const PRODUCTS_DATA: Record<string, any> = {
     specs: [["Émetteurs", "2"], ["Récepteur", "1"], ["Enregistrement", "32-bit Float interne"], ["Portée", "250m"]]
   },
   "godox-flash-v1-pro-s": {
-    name: "Godox Flash V1 PRO S", brand: "Godox", price: "20", status: "Disponible",
+    name: "Godox Flash V1 PRO S", brand: "Godox", status: "Disponible",
     images: [
       "/assets/MATERIELS 2/Flash V1 PRO S/1 - Flash V1 PRO S .jpg",
       "/assets/MATERIELS 2/Flash V1 PRO S/2 - Flash V1 PRO S .jpg",
@@ -131,7 +132,7 @@ const PRODUCTS_DATA: Record<string, any> = {
     specs: [["Tête", "Ronde"], ["Compatibilité", "Sony TTL"], ["Batterie", "Li-ion rechargeable"]]
   },
   "godox-x3-s": {
-    name: "Godox X3-S", brand: "Godox", price: "10", status: "Disponible",
+    name: "Godox X3-S", brand: "Godox", status: "Disponible",
     images: [
       "/assets/MATERIELS 2/Godox X3-S/1 - Godox X3-S Déclencheur de Flash.jpg",
       "/assets/MATERIELS 2/Godox X3-S/2 - Godox X3-S Déclencheur de Flash...jpg"
@@ -140,7 +141,7 @@ const PRODUCTS_DATA: Record<string, any> = {
     specs: [["Compatibilité", "Sony"], ["Écran", "Tactile OLED"], ["Fréquence", "2.4 GHz"]]
   },
   "micro-cravate": {
-    name: "Micro Cravate", brand: "Générique", price: "5", status: "Disponible",
+    name: "Micro Cravate", brand: "Générique", status: "Disponible",
     images: [
       "/assets/MATERIELS 2/MicroCravate/1 - MicroCravate.jpg",
       "/assets/MATERIELS 2/MicroCravate/2 - MicroCravate.jpg"
@@ -157,25 +158,30 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const { addItem } = useCart();
 
   
+  const touchStartX = useRef<number | null>(null);
   const realProduct = products.find(p => p.id === params.id);
-  const product = PRODUCTS_DATA[params.id] || (realProduct ? {
+  if (!realProduct) notFound();
+  const product = PRODUCTS_DATA[params.id] || {
     name: realProduct.model,
     brand: realProduct.brand,
-    price: realProduct.pricePerDay.toString(),
     status: realProduct.available ? "Disponible" : "Indisponible",
-    images: [realProduct.imageUrl],
-    desc: "Matériel professionnel de haute qualité.",
-    specs: realProduct.specs.map(s => ["Spec", s])
-  } : PRODUCTS_DATA["sony-fx3"]);
+    images: realProduct.gallery ?? [realProduct.imageUrl],
+    desc: realProduct.description,
+    specs: [["Type", realProduct.subcategory], ["Marque", realProduct.brand],
+            ["Caractéristiques", realProduct.specs.join(" · ")]]
+  };
 
+  const kit = realProduct.gallery
+    ? [{ qty: "1", name: product.name }]
+    : [
+        { qty: "1", name: `Boîtier ${product.name}` },
+        { qty: "2", name: "Batteries NPF-Z100" },
+        { qty: "1", name: "Chargeur double rapide" },
+        { qty: "1", name: "Valise rigide sur-mesure (Pelican/HPRC)" }
+      ];
 
   const handleAdd = () => {
-    // Retrouver le vrai objet Product depuis la base de données
-    const realProduct = products.find(p => p.id === params.id) || products.find(p => p.id === "sony-fx3");
-    if (realProduct) {
-      addItem(realProduct);
-    }
-
+    addItem(realProduct);
     setAdded(true);
     setTimeout(() => setAdded(false), 3000);
   };
@@ -185,7 +191,6 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const goPrev = () => setActiveImage((i: number) => (i - 1 + total) % total);
 
   // Swipe tactile (mobile)
-  const touchStartX = useRef<number | null>(null);
   const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX.current === null) return;
@@ -308,10 +313,10 @@ export default function ProductPage({ params }: { params: { id: string } }) {
               <div>
                 <div className="text-[10px] font-semibold text-[#999] uppercase tracking-[0.2em] mb-1.5">Tarif journalier</div>
                 <div className="text-xs font-medium text-[#AAA] uppercase tracking-wider">
-                  Dont {formatEuro(fraisAgence(Number(product.price)))}€ de frais d&apos;agence inclus
+                  Dont {formatEuro(realProduct.agencyFee)}€ de frais d&apos;agence inclus
                 </div>
               </div>
-              <div className="font-black text-5xl lg:text-6xl leading-none tracking-tighter">{formatEuro(fullPrice(Number(product.price)))}€</div>
+              <div className="font-black text-5xl lg:text-6xl leading-none tracking-tighter">{formatEuro(realProduct.pricePerDay)}€</div>
             </div>
 
             {/* CTA */}
@@ -359,12 +364,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                   <PackageOpen className="w-6 h-6 md:w-9 md:h-9 shrink-0" /> Inclus dans<br className="hidden md:block" /> la valise.
                 </h2>
                 <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white bg-[#111] px-3 py-1.5">
-                  {[
-                    { qty: "1", name: `Boîtier ${product.name}` },
-                    { qty: "2", name: "Batteries NPF-Z100" },
-                    { qty: "1", name: "Chargeur double rapide" },
-                    { qty: "1", name: "Valise rigide sur-mesure (Pelican/HPRC)" }
-                  ].length} éléments
+                  {kit.length === 1 ? "1 référence" : `${kit.length} éléments`}
                 </span>
               </div>
               <p className="text-sm font-medium text-[#666] leading-relaxed max-w-md">
@@ -374,12 +374,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
 
             {/* Kit list */}
             <ul className="flex flex-col">
-              {[
-                { qty: "1", name: `Boîtier ${product.name}` },
-                { qty: "2", name: "Batteries NPF-Z100" },
-                { qty: "1", name: "Chargeur double rapide" },
-                { qty: "1", name: "Valise rigide sur-mesure (Pelican/HPRC)" }
-              ].map((item, i) => (
+              {kit.map((item, i) => (
                 <li
                   key={i}
                   className="group flex items-center gap-5 md:gap-6 px-8 md:px-16 py-5 border-b border-[#DDD] last:border-b-0 hover:bg-[#EBEBE6] transition-colors"
@@ -449,7 +444,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                       {sugg.model}
                     </h3>
                   </div>
-                  <div className="font-black text-lg shrink-0">{formatEuro(fullPrice(sugg.pricePerDay))}€ <span className="text-[9px] font-semibold text-[#999] uppercase tracking-widest">/ J</span></div>
+                  <div className="font-black text-lg shrink-0">{formatEuro(sugg.pricePerDay)}€ <span className="text-[9px] font-semibold text-[#999] uppercase tracking-widest">/ J</span></div>
                 </div>
               </Link>
             ))}

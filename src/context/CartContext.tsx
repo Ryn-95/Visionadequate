@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product } from '@/data/products';
+import { products, type Product } from '@/data/products';
 
 interface CartItem extends Product {
   quantity: number;
@@ -12,7 +12,6 @@ interface CartContextType {
   addItem: (product: Product) => void;
   removeItem: (productId: string) => void;
   clearCart: () => void;
-  totalHT: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -20,22 +19,30 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
 
+  const [loaded, setLoaded] = useState(false);
+
   // Load from localStorage on mount
   useEffect(() => {
     const savedCart = localStorage.getItem('vision_adequate_cart');
     if (savedCart) {
       try {
-        setItems(JSON.parse(savedCart));
+        const saved: CartItem[] = JSON.parse(savedCart);
+        setItems(saved.flatMap(({ id, quantity }) => {
+          const product = products.find(p => p.id === id);
+          return product && Number.isSafeInteger(quantity) && quantity > 0
+            ? [{ ...product, quantity }] : [];
+        }));
       } catch (e) {
         console.error('Failed to parse cart', e);
       }
     }
+    setLoaded(true);
   }, []);
 
   // Save to localStorage when items change
   useEffect(() => {
-    localStorage.setItem('vision_adequate_cart', JSON.stringify(items));
-  }, [items]);
+    if (loaded) localStorage.setItem('vision_adequate_cart', JSON.stringify(items));
+  }, [items, loaded]);
 
   const addItem = (product: Product) => {
     setItems(currentItems => {
@@ -59,10 +66,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
   };
 
-  const totalHT = items.reduce((sum, item) => sum + (item.pricePerDay * item.quantity), 0);
 
   return (
-    <CartContext.Provider value={{ items, addItem, removeItem, clearCart, totalHT }}>
+    <CartContext.Provider value={{ items, addItem, removeItem, clearCart }}>
       {children}
     </CartContext.Provider>
   );

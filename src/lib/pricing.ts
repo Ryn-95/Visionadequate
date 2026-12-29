@@ -1,13 +1,16 @@
-// Nos tarifs sont annoncés en prix plein (HT + frais d'agence de 20%),
-// aucune TVA n'étant applicable (auto-entrepreneur, art. 293 B du CGI).
-export function fullPrice(base: number): number {
-  return Math.round(base * 1.2 * 100) / 100;
-}
+import type { Product } from "@/data/products";
 
-export function fraisAgence(base: number): number {
-  return Math.round(base * 0.2 * 100) / 100;
+export function quoteTotals(items: (Product & { quantity: number })[], days: number) {
+  let totalCents = 0;
+  let feeCents = 0;
+  for (const item of items) {
+    const units = item.quantity * days;
+    totalCents += Math.round(item.pricePerDay * 100) * units;
+    feeCents += Math.round(item.agencyFee * 100) * units;
+  }
+  return { total: totalCents / 100, fees: feeCents / 100 };
 }
 
 export function formatEuro(n: number): string {
-  return Number.isInteger(n) ? `${n}` : n.toFixed(2);
+  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(".", ",");
 }

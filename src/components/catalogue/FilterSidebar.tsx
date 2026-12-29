@@ -1,5 +1,6 @@
 "use client";
 
+import { products } from "@/data/products";
 import { FilterAccordion } from "./FilterAccordion";
 import { RangeSlider } from "./RangeSlider";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -105,7 +106,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
       <div className="border-b border-[#111] p-8">
         <h3 className="text-[10px] font-bold text-[#111] uppercase tracking-[0.2em] mb-6">Constructeurs</h3>
         <div className="flex flex-col gap-4">
-          {['Sony', 'Canon', 'DJI', 'ARRI', 'RED', 'Zeiss', 'Leica', 'Sennheiser'].map(brand => (
+          {Array.from(new Set(products.map(p => p.brand))).sort().map(brand => (
             <label key={brand} className="flex items-center gap-3 cursor-pointer group">
               <input 
                 type="checkbox" 
