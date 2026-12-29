@@ -36,7 +36,7 @@ export default function Catalogue() {
   // Filter and sort logic
   const filteredProducts = useMemo(() => {
     return products.filter(p => {
-      if (searchQuery && !p.model.toLowerCase().includes(searchQuery.toLowerCase()) && !p.brand.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+      if (searchQuery && !`${p.brand} ${p.model}`.toLowerCase().includes(searchQuery.trim().toLowerCase())) return false;
       if (filters.category && filters.category !== 'all' && p.category !== filters.category) return false;
       if (filters.availableOnly && !p.available) return false;
       if (filters.brands.length > 0 && !filters.brands.includes(p.brand)) return false;

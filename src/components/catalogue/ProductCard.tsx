@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Product } from "@/data/products";
 import { TagBadge } from "./TagBadge";
 import Link from "next/link";
-import { fullPrice, formatEuro } from "@/lib/pricing";
+import { formatEuro } from "@/lib/pricing";
 
 interface ProductCardProps {
   product: Product;
@@ -32,7 +32,7 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
         <img
           src={product.imageUrl}
           alt={product.model}
-          loading="eager"
+          loading="lazy"
           decoding="async"
           className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
         />
@@ -56,7 +56,7 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
             ))}
           </div>
           <div className="text-right">
-            <div className="font-black text-xl leading-none">{formatEuro(fullPrice(product.pricePerDay))}€</div>
+            <div className="font-black text-xl leading-none">{formatEuro(product.pricePerDay)}€</div>
             <div className="text-[9px] font-bold text-[#666] uppercase tracking-widest mt-1">/ Jour</div>
           </div>
         </div>

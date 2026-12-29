@@ -7,11 +7,11 @@ import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
-import { fullPrice, fraisAgence, formatEuro } from "@/lib/pricing";
+import { formatEuro, quoteTotals } from "@/lib/pricing";
 
 export default function Devis() {
   const [step, setStep] = useState(1);
-  const { items, removeItem, totalHT, clearCart } = useCart();
+  const { items, removeItem, clearCart } = useCart();
   const [isClient, setIsClient] = useState(false);
 
   // Form state
@@ -38,6 +38,8 @@ export default function Devis() {
   const daysCount = formData.dateDebut && formData.dateFin
     ? Math.ceil(Math.abs(new Date(formData.dateFin).getTime() - new Date(formData.dateDebut).getTime()) / (1000 * 60 * 60 * 24)) + 1
     : 1;
+
+  const { total, fees } = quoteTotals(items, daysCount);
 
   const getWhatsAppMessage = () => {
     let msg = `Bonjour Vision Adéquate, je souhaite vous envoyer une demande de devis.\n\n`;
@@ -107,7 +109,7 @@ export default function Devis() {
     doc.text(`Type de production : ${formData.type || "Non précisé"}`, 120, 82);
 
     // Add Table
-    const tableColumn = ["Description", "Marque", "Quantité", "Prix Unitaire HT", "Total HT"];
+    const tableColumn = ["Description", "Marque", "Quantité", "Prix unitaire / jour", "Total / jour"];
     const tableRows = items.map(item => [
       item.model,
       item.brand,
@@ -126,30 +128,14 @@ export default function Devis() {
 
     const finalY = (doc as any).lastAutoTable.finalY || 100;
     
-    // Calculate total duration if dates are provided
-    let durationMultiplier = 1;
-    let durationText = "(1 jour)";
-    if (formData.dateDebut && formData.dateFin) {
-      const start = new Date(formData.dateDebut);
-      const end = new Date(formData.dateFin);
-      const diffTime = Math.abs(end.getTime() - start.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both start and end days
-      if (diffDays > 0) {
-        durationMultiplier = diffDays;
-        durationText = `(${diffDays} jours)`;
-      }
-    }
-
-    const finalTotalHT = totalHT * durationMultiplier;
-    
-    // Totaux alignés sur le bord droit de la page (marge de 14mm)
+    const durationText = daysCount === 1 ? "1 jour" : daysCount + " jours";
     const rightEdge = 196;
-    doc.setFontSize(12);
-    doc.text(`Total HT ${durationText} : ${finalTotalHT} €`, rightEdge, finalY + 15, { align: "right" });
-    doc.text(`Frais de dossier / Préparation matériel (20%) : ${(finalTotalHT * 0.2).toFixed(2)} €`, rightEdge, finalY + 22, { align: "right" });
     doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
-    doc.text(`Total TTC estimé : ${(finalTotalHT * 1.2).toFixed(2)} €`, rightEdge, finalY + 32, { align: "right" });
+    doc.text(`Total estimé (${durationText}) : ${formatEuro(total)} €`, rightEdge, finalY + 15, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.text(`Dont ${formatEuro(fees)} € de frais d’agence inclus`, rightEdge, finalY + 23, { align: "right" });
 
     // Mention TVA Non applicable
     doc.setFontSize(10);
@@ -207,7 +193,7 @@ export default function Devis() {
                       </button>
                     </div>
                     <div className="text-right mt-4">
-                      <div className="font-black text-2xl">{formatEuro(fullPrice(item.pricePerDay * item.quantity))}€</div>
+                      <div className="font-black text-2xl">{formatEuro(item.pricePerDay * item.quantity)}€</div>
                       <div className="text-[9px] font-bold text-[#666] uppercase tracking-widest mt-1">/ Jour</div>
                     </div>
                   </div>
@@ -372,10 +358,10 @@ export default function Devis() {
               <div className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">Estimation ({daysCount} jour{daysCount > 1 ? "s" : ""})</div>
               <div className="text-right">
                 <div className="font-black text-4xl leading-none">
-                  {formatEuro(fullPrice(totalHT * daysCount))}€
+                  {formatEuro(total)}€
                 </div>
                 <div className="text-[10px] font-bold text-[#888] uppercase tracking-widest mt-1">
-                  Dont {formatEuro(fraisAgence(totalHT * daysCount))}€ de frais d&apos;agence inclus
+                  Dont {formatEuro(fees)}€ de frais d&apos;agence inclus
                 </div>
               </div>
             </div>

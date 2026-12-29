@@ -1,5 +1,5 @@
 import { products, type Product } from "@/data/products";
-import { fullPrice, formatEuro } from "@/lib/pricing";
+import { formatEuro } from "@/lib/pricing";
 
 // Hôte canonique : visionadequate.fr redirige (308) vers www.visionadequate.fr
 export const SITE_URL = "https://www.visionadequate.fr";
@@ -21,8 +21,8 @@ export const AREAS_SERVED = [
 
 export const url = (path = "") => `${SITE_URL}${path}`;
 
-/** Prix public affiché sur le site (base + 20 % de frais d'agence). */
-export const displayPrice = (p: Product) => fullPrice(p.pricePerDay);
+/** Prix public affiché sur le site. */
+export const displayPrice = (p: Product) => p.pricePerDay;
 
 const CATEGORY_LABELS: Record<Product["category"], string> = {
   cameras: "Caméra",

@@ -9,7 +9,7 @@ import {
   productSeo,
 } from "@/lib/seo";
 
-/** Prérend les 19 fiches au build : chacune devient une page indexable. */
+/** Prérend les fiches au build : chacune devient une page indexable. */
 export function generateStaticParams() {
   return products.map((p) => ({ id: p.id }));
 }
