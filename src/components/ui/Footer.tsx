@@ -1,3 +1,4 @@
+import { logoPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin, Mail } from "lucide-react";
@@ -23,7 +24,6 @@ const NAV = [
   { label: "Photographe mariage 95", href: "/photographe-mariage-val-doise" },
 ];
 
-const LOGO = "/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png";
 
 export function Footer() {
   return (
@@ -55,7 +55,7 @@ export function Footer() {
           {/* Brand */}
           <div className="md:col-span-5">
             <Image unoptimized width={218} height={300}
-              src={LOGO}
+              src={logoPath}
               alt="Vision Adéquate"
               loading="lazy"
               decoding="async"

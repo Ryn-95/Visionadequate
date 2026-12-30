@@ -1,5 +1,6 @@
 "use client";
 
+import { assetPath } from "@/lib/assets";
 import { recordEvent } from "@/lib/events";
 
 import { groupFor, groupPath } from "@/data/rentals";
@@ -33,7 +34,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
     name: realProduct.model,
     brand: realProduct.brand,
 
-    images: realProduct.gallery ?? [realProduct.imageUrl],
+    images: (realProduct.gallery ?? [realProduct.imageUrl]).map(assetPath),
     desc: realProduct.description,
     specs: [["Type", realProduct.subcategory], ["Marque", realProduct.brand],
             ["Caractéristiques", realProduct.specs.join(" · ")]]
@@ -75,11 +76,12 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
       <main className="pt-[72px] md:pt-[96px]">
         {/* TOP BAR - Breadcrumb & Price */}
-        <div className="flex justify-between items-center gap-4 px-6 md:px-12 h-12 md:h-14 border-b border-black/10 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#555] whitespace-nowrap">
+        <div className="flex justify-between items-center gap-4 px-4 md:px-12 h-12 md:h-14 border-b border-black/10 text-[10px] font-semibold uppercase tracking-normal sm:tracking-[0.15em] text-[#555] whitespace-nowrap">
           <Link href="/catalogue" className="flex items-center gap-2 hover:text-[#111] transition-colors shrink-0">
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> <span className="hidden xs:inline sm:inline">Retour à l&apos;inventaire</span><span className="sm:hidden">Retour</span>
           </Link>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="sm:hidden tracking-normal text-xs font-bold">{formatEuro(realProduct.pricePerDay)} €/jour</span>
             <span className="hidden sm:inline text-[#555]">REF. {id.toUpperCase()}</span>
             <span className="hidden sm:inline w-1 h-1 bg-[#CCC] rounded-full" />
             <span className={status === "Dates à confirmer" ? "text-neutral-700" : "text-amber-900"}>{status}</span>

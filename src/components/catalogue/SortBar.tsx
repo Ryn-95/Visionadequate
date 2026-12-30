@@ -18,7 +18,7 @@ export function SortBar({ count, viewMode, onViewModeChange, sortBy, onSortChang
       </div>
 
       <div className="flex items-center gap-8">
-        <select aria-label="Trier les références" 
+        <select aria-label="Trier les références"
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value)}
           className="bg-transparent text-[#111] text-xs font-bold uppercase tracking-widest focus:outline-none cursor-pointer"

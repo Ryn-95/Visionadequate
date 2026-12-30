@@ -1,3 +1,4 @@
+import { assetPath, logoPath } from "@/lib/assets";
 import { label, statusLabel } from "./rental";
 import { products, type Product } from "@/data/products";
 import { formatEuro } from "@/lib/pricing";
@@ -70,7 +71,7 @@ export function localBusinessJsonLd(): JsonLd {
     url: SITE_URL,
     email: SITE_EMAIL,
     image: url("/opengraph-image"),
-    logo: url(encodeURI("/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png")),
+    logo: url(logoPath),
     description:
       "Location de matériel photo et vidéo professionnel et prestations photo, vidéo et mariage en Val-d'Oise et en Île-de-France.",
     address: {
@@ -115,7 +116,7 @@ export function productJsonLd(p: Product): JsonLd {
     description,
     sku: p.id,
     category: categoryLabel(p.category),
-    image: (p.gallery ?? [p.imageUrl]).map(path => url(encodeURI(path))),
+    image: (p.gallery ?? [p.imageUrl]).map(path => url(assetPath(path))),
     brand: p.brand === "Générique" ? undefined : { "@type": "Brand", name: p.brand },
     offers: {
       "@type": "Offer",

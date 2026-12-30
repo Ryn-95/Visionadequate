@@ -33,4 +33,3 @@ export function quoteDuration(start: string, end: string): { days: number; error
   if (last < first) return { days: 1, error: "La date de fin doit être égale ou postérieure à la date de début." };
   return { days: Math.round((last - first) / DAY_MS) + 1, error: null };
 }
-

@@ -1,5 +1,6 @@
 "use client";
 
+import { logoPath } from "@/lib/assets";
 import { recordEvent } from "@/lib/events";
 import Image from "next/image";
 
@@ -94,13 +95,12 @@ export default function Devis() {
     const doc = new jsPDF();
     
     // Convert logo image to base64 (logo is black on transparent — drawn on a white background for the PDF)
-    const logoUrl = '/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png';
     const logoImg = new window.Image();
     const logoLoaded = await new Promise<boolean>((resolve) => {
       const timeout = window.setTimeout(() => resolve(false), 3500);
       logoImg.onload = () => { window.clearTimeout(timeout); resolve(true); };
       logoImg.onerror = () => { window.clearTimeout(timeout); resolve(false); };
-      logoImg.src = logoUrl;
+      logoImg.src = logoPath;
     });
 
     if (logoLoaded) {

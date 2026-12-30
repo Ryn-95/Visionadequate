@@ -98,7 +98,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
           <Toggle 
             checked={filters.availableOnly} 
             onChange={(c) => setFilters({...filters, availableOnly: c})} 
-            label="Masquer les indisponibilités et les versions à vérifier" 
+            label="Masquer les indisponibilités et les versions à vérifier"
           />
         </div>
       </div>

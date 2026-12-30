@@ -1,4 +1,5 @@
 "use client";
+import { logoPath } from "@/lib/assets";
 import Image from "next/image";
 
 import { motion } from "framer-motion";
@@ -31,7 +32,7 @@ export default function Loader() {
         animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
         transition={{ duration: 0.8, ease: "easeOut" }}
       >
-        <Image unoptimized width={218} height={300} src="/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png" alt="Vision Adéquate" className="h-32 md:h-56 lg:h-64 w-auto object-contain brightness-0" />
+        <Image unoptimized width={218} height={300} src={logoPath} alt="Vision Adéquate" className="h-32 md:h-56 lg:h-64 w-auto object-contain brightness-0" />
       </motion.div>
     </motion.div>
   );
