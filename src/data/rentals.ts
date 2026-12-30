@@ -30,11 +30,11 @@ export const groups: RentalGroup[] = [
     title: "Location d’objectifs photo et vidéo",
     summary: "Choisissez votre objectif selon la monture de votre boîtier, le recul disponible et la distance au sujet. Comparez les tarifs Sony, Sigma, Canon et Panasonic.",
     advice: [
-      ["Vérifiez la monture", "Les zooms Canon RF, Panasonic Lumix S et Sony E ne se montent pas directement sur les mêmes boîtiers. Les deux zooms Sigma Art de ce catalogue sont en monture Sony E. En cas de doute, précisez le modèle exact de votre appareil."],
+      ["Vérifiez la monture", "Les zooms Canon RF, Panasonic Lumix S et Sony E ne se montent pas directement sur les mêmes boîtiers. Le Sigma 24–70 du parc est en Sony E. Pour le Sigma 70–200, faites vérifier la monture de l’exemplaire. En cas de doute, précisez le modèle exact de votre appareil."],
       ["Un intérieur avec peu de recul", "Le 16–35 mm permet de varier la largeur du cadre sans se déplacer. Pour un point de vue encore plus large ou une scène nocturne, comparez-le au 14 mm f/1,8. Pensez à garder les visages loin des bords."],
       ["Une cérémonie à distance", "Pour les groupes et les portraits rapprochés, privilégiez le 24–70 mm. Si vous devez rester au fond de la salle pendant les échanges, le 70–200 mm permet de cadrer un visage sans traverser l’allée."],
     ],
-    selection: ["sigma-24-70-dg-dn-ii-art", "sigma-70-200-dg-dn-ii-art"], example: "Deux zooms pour une cérémonie avec votre boîtier Sony E",
+    selection: ["sigma-24-70-dg-dn-ii-art", "sony-16-35-gm"], example: "Grand-angle et zoom standard pour une cérémonie avec votre boîtier Sony E",
     next: ["cameras", "accessoires", "stabilisation"],
   },
   {

@@ -6,152 +6,13 @@ import { ArrowRight, ArrowLeft, ArrowUpRight, CheckCircle2, HelpCircle, PackageO
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useState, useRef } from "react";
+import { label, statusLabel } from "@/lib/rental";
 import { products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import Image from "next/image";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { formatEuro } from "@/lib/pricing";
-
-const PRODUCTS_DATA: Record<string, any> = {
-  "sony-a7iv": {
-    name: "Sony A7IV", brand: "Sony",
-    images: ["/assets/materielsdetails/1-sony-a7iv/1-sony-a7iv-.webp", "/assets/materielsdetails/1-sony-a7iv/1-ii--sony-a7iv-.webp", "/assets/materielsdetails/1-sony-a7iv/1-iii-sony-a7iv.webp"],
-    desc: "Appareil photo hybride plein format 33 MP, parfait pour la vidéo et la photo. Autofocus ultra-rapide et suivi des yeux.",
-    specs: [["Capteur", "Plein format Exmor R 33 MP"], ["Résolution", "4K 60p"], ["Autofocus", "Hybride rapide avec suivi en temps réel"], ["Poids", "658 g"]]
-  },
-  "sony-fx3": {
-    name: "Sony FX3", brand: "Sony",
-    images: ["/assets/Sony FX3deface.png", "/assets/Sony FX3dederriere.png", "/assets/Sony FX3den haut.png"],
-    desc: "Caméra cinéma compacte plein format, idéale pour les tournages solo et les petites équipes.",
-    specs: [["Capteur", "Plein format 4K"], ["Dynamique", "15+ stops"], ["Monture", "E-Mount"], ["Poids", "715 g"]]
-  },
-  "sony-a7siii": {
-    name: "Sony A7S III", brand: "Sony",
-    images: ["/assets/materielsdetails/12-sony-a7siii/12-i.webp", "/assets/materielsdetails/12-sony-a7siii/12-ii.webp", "/assets/materielsdetails/12-sony-a7siii/12-iii.webp"],
-    desc: "Le roi de la basse lumière. Hybride plein format optimisé pour la vidéo 4K à haute fréquence d'images.",
-    specs: [["Capteur", "Exmor R 12.1 MP"], ["Vidéo", "4K 120p"], ["Dynamique", "15 stops"], ["Sensibilité", "ISO 40-409600"]]
-  },
-  "sony-a7v": {
-    name: "Sony A7V", brand: "Sony",
-    images: ["/assets/materielsdetails/13-sony-a7v/13-i.jpg", "/assets/materielsdetails/13-sony-a7v/13-ii.jpg.webp", "/assets/materielsdetails/13-sony-a7v/13-iii.jpg.webp"],
-    desc: "Hybride plein format Sony pour les prises de vue photo et vidéo.",
-    specs: [["Capteur", "Plein format"], ["Modèle", "A7V"]]
-  },
-  "sony-14mm-gm": {
-    name: "Sony 14mm GM", brand: "Sony",
-    images: ["/assets/materielsdetails/14-sony-14-mm-gm-i/14-i.jpg.webp", "/assets/materielsdetails/14-sony-14-mm-gm-i/14-ii.jpg.webp", "/assets/materielsdetails/14-sony-14-mm-gm-i/14-iii.jpg.webp"],
-    desc: "Optique ultra grand-angle lumineuse, idéale pour l'astrophotographie, l'architecture et le paysage.",
-    specs: [["Focale", "14mm"], ["Ouverture", "f/1.8"], ["Monture", "E-Mount"], ["Série", "G Master"]]
-  },
-  "dji-rs3-mini": {
-    name: "DJI RS3 Mini", brand: "DJI",
-    images: ["/assets/materielsdetails/15-rs3-mini-dji/15-i-.jpg", "/assets/materielsdetails/15-rs3-mini-dji/15-ii.jpg", "/assets/materielsdetails/15-rs3-mini-dji/15-iii-.jpg"],
-    desc: "Stabilisateur léger pour appareils hybrides, offrant une charge utile suffisante pour la plupart des configurations.",
-    specs: [["Charge utile", "Jusqu'à 2 kg"], ["Poids", "795 g"], ["Autonomie", "10 heures"], ["Bluetooth", "Contrôle obturateur"]]
-  },
-  "sony-24-70-gm-ii": {
-    name: "Objectif 24-70 GM II", brand: "Sony",
-    images: ["/assets/materielsdetails/2-objectif-24-70-gm-ii/2-i-.jpg.webp", "/assets/materielsdetails/2-objectif-24-70-gm-ii/2-ii.jpg.webp", "/assets/materielsdetails/2-objectif-24-70-gm-ii/2-iii.jpg.webp"],
-    desc: "Zoom standard professionnel de deuxième génération, plus léger et plus net.",
-    specs: [["Focales", "24-70mm"], ["Ouverture", "f/2.8 constant"], ["Monture", "E-Mount"], ["Poids", "695 g"]]
-  },
-  "osmo-pocket-3": {
-    name: "Osmo Pocket 3", brand: "DJI",
-    images: ["/assets/materielsdetails/4-osmo-pocket-3/4-i-.webp", "/assets/materielsdetails/4-osmo-pocket-3/4-ii-.webp"],
-    desc: "Caméra à nacelle miniature avec un capteur 1 pouce, idéale pour le vlogging et les tournages dynamiques.",
-    specs: [["Capteur", "CMOS 1 pouce"], ["Résolution", "4K 120p"], ["Stabilisation", "Mécanique 3 axes"], ["Écran", "Rotatif 2 pouces"]]
-  },
-  "dji-mini-4-pro": {
-    name: "DJI Mini 4 Pro", brand: "DJI",
-    images: ["/assets/materielsdetails/5-dji-mini-4-pro/5-i-.jpg", "/assets/materielsdetails/5-dji-mini-4-pro/5-ii.jpg", "/assets/materielsdetails/5-dji-mini-4-pro/5-iii-.jpg"],
-    desc: "Drone miniature de moins de 250g, doté d'une détection d'obstacles omnidirectionnelle et d'une caméra 4K/60fps HDR.",
-    specs: [["Poids", "< 249 g"], ["Capteur", "CMOS 1/1.3 pouce"], ["Vidéo", "4K 60fps HDR"], ["Autonomie", "34 minutes"]]
-  },
-  "dji-rs3": {
-    name: "DJI RS3", brand: "DJI",
-    images: ["/assets/materielsdetails/6---dji-rs3/6-i-.jpg", "/assets/materielsdetails/6---dji-rs3/6-ii.jpg"],
-    desc: "Stabilisateur professionnel avec verrouillage automatique des axes pour une mise en place instantanée.",
-    specs: [["Charge utile", "Jusqu'à 3 kg"], ["Poids", "1.3 kg"], ["Verrouillage", "Automatique"], ["Autonomie", "12 heures"]]
-  },
-  "insta-360-x3": {
-    name: "Insta 360 X3", brand: "Insta360",
-    images: ["/assets/materielsdetails/8-insta-360-x3/8-i-.jpg", "/assets/materielsdetails/8-insta-360-x3/8-ii-.webp", "/assets/materielsdetails/8-insta-360-x3/8-iii.jpg"],
-    desc: "Caméra d'action 360° avec deux capteurs 1/2 pouce, capturant des vidéos 5.7K immersives.",
-    specs: [["Capteurs", "Double 1/2 pouce"], ["Résolution", "5.7K 360°"], ["Étanchéité", "10 m"], ["Écran", "Tactile 2.29 pouces"]]
-  }
-,
-
-  "filtre-nd-freewell": {
-    name: "Filtre ND magnétique", brand: "Freewell",
-    images: ["/assets/MATERIELS 2/Freewel Filtre Nd/Freewel.jpg", "/assets/MATERIELS 2/Freewel Filtre Nd/3 - freewel .jpg"],
-    desc: "Filtre ND variable de haute qualité pour contrôler l'exposition en vidéo.",
-    specs: [["Type", "Variable"], ["Densité", "ND8 à ND1000"], ["Fixation", "Magnétique"]]
-  },
-  "trepied-joby": {
-    name: "Trépied Joby", brand: "Joby",
-    images: ["/assets/MATERIELS 2/Trépied/1 Joby .jpg", "/assets/MATERIELS 2/Trépied/2 - Joby.jpg", "/assets/MATERIELS 2/Trépied/3 - Joby.jpg"],
-    desc: "Trépied flexible et robuste, idéal pour les vlogs et les installations créatives.",
-    specs: [["Type", "Flexible"], ["Poids max", "3 kg"], ["Matériau", "Plastique ABS / Métal"]]
-  },
-  "cage-sony-a7iv": {
-    name: "Cage A7IV / A7S3", brand: "SmallRig",
-    images: ["/assets/MATERIELS 2/SmallRight Cage/1 - SmallRight Cage A7IV, A7S3.jpg", "/assets/MATERIELS 2/SmallRight Cage/2 - SmallRight Cage .jpg", "/assets/MATERIELS 2/SmallRight Cage/3 - SmallRight Cage .jpg"],
-    desc: "Cage de protection et de montage pour Sony A7IV et A7S III. Offre de multiples points de fixation.",
-    specs: [["Matériau", "Alliage d'aluminium"], ["Compatibilité", "Sony A7IV, A7S III"], ["Fixations", "1/4\"", "3/8\"", "Griffe froide"]]
-  },
-  "carte-sd-128": {
-    name: "Carte SD Sony 128GB", brand: "Sony",
-    images: ["/assets/materiels/11-sd-iii-.jpg"],
-    desc: "Carte mémoire SDXC ultra-rapide pour l'enregistrement vidéo 4K et 8K.",
-    specs: [["Capacité", "128 GB"], ["Vitesse lecture", "300 MB/s"], ["Classe", "V90"]]
-  },
-  "carte-sd-angelbird-128": {
-    name: "Carte SD Angelbird 128GB", brand: "Angelbird",
-    images: ["/assets/MATERIELS 2/CARTE SD/1 - ANGELBIRD 128GB.JPG"],
-    desc: "Carte mémoire SDXC V90 haute performance, conçue pour les flux de travail vidéo exigeants.",
-    specs: [["Capacité", "128 GB"], ["Vitesse", "300 MB/s"], ["Classe", "V90"]]
-  },
-  "dji-mic-2": {
-    name: "DJI Mic 2", brand: "DJI",
-    images: [
-      "/assets/MATERIELS 2/DJI Mic 2/dji-mic-2-1.jpg",
-      "/assets/MATERIELS 2/DJI Mic 2/dji-mic-2-2.jpg",
-      "/assets/MATERIELS 2/DJI Mic 2/dji-mic-2-3.jpg"
-    ],
-    desc: "Système de microphone sans fil professionnel avec enregistrement interne 32-bit float.",
-    specs: [["Émetteurs", "2"], ["Récepteur", "1"], ["Enregistrement", "32-bit Float interne"], ["Portée", "250m"]]
-  },
-  "godox-flash-v1-pro-s": {
-    name: "Godox Flash V1 PRO S", brand: "Godox",
-    images: [
-      "/assets/MATERIELS 2/Flash V1 PRO S/1 - Flash V1 PRO S .jpg",
-      "/assets/MATERIELS 2/Flash V1 PRO S/2 - Flash V1 PRO S .jpg",
-      "/assets/MATERIELS 2/Flash V1 PRO S/3 - Flash V1 PRO S .jpg"
-    ],
-    desc: "Flash cobra professionnel à tête ronde pour Sony. Éclairage doux et uniforme.",
-    specs: [["Tête", "Ronde"], ["Compatibilité", "Sony TTL"], ["Batterie", "Li-ion rechargeable"]]
-  },
-  "godox-x3-s": {
-    name: "Godox X3-S", brand: "Godox",
-    images: [
-      "/assets/MATERIELS 2/Godox X3-S/1 - Godox X3-S Déclencheur de Flash.jpg",
-      "/assets/MATERIELS 2/Godox X3-S/2 - Godox X3-S Déclencheur de Flash...jpg"
-    ],
-    desc: "Déclencheur de flash sans fil ultra-compact avec écran tactile OLED.",
-    specs: [["Compatibilité", "Sony"], ["Écran", "Tactile OLED"], ["Fréquence", "2.4 GHz"]]
-  },
-  "micro-cravate": {
-    name: "Micro Cravate", brand: "Générique",
-    images: [
-      "/assets/MATERIELS 2/MicroCravate/1 - MicroCravate.jpg",
-      "/assets/MATERIELS 2/MicroCravate/2 - MicroCravate.jpg"
-    ],
-    desc: "Microphone cravate filaire pour des prises de son discrètes et claires.",
-    specs: [["Type", "Omnidirectionnel"], ["Connecteur", "Jack 3.5mm"]]
-  }
-
-};
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const [added, setAdded] = useState(false);
@@ -162,7 +23,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const touchStartX = useRef<number | null>(null);
   const realProduct = products.find(p => p.id === params.id);
   if (!realProduct) notFound();
-  const product = PRODUCTS_DATA[params.id] || {
+  const product = {
     name: realProduct.model,
     brand: realProduct.brand,
 
@@ -172,18 +33,11 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             ["Caractéristiques", realProduct.specs.join(" · ")]]
   };
 
-  const status = realProduct.status ?? (realProduct.available ? "Disponible" : "Indisponible");
+  const status = statusLabel(realProduct);
   const group = groupFor(realProduct.category);
   const { tip, related } = rentalAdvice(realProduct, products);
-  const name = realProduct.brand === "Générique" ? realProduct.model : `${realProduct.brand} ${realProduct.model}`;
-  const kit = !["sony-a7iv", "sony-fx3", "sony-a7siii", "sony-a7v"].includes(realProduct.id)
-    ? [{ qty: "1", name: product.name }]
-    : [
-        { qty: "1", name: `Boîtier ${product.name}` },
-        { qty: "2", name: "Batteries NP-FZ100" },
-        { qty: "1", name: "Chargeur double rapide" },
-        { qty: "1", name: "Valise rigide sur-mesure (Pelican/HPRC)" }
-      ];
+  const name = label(realProduct);
+  const kit = [{qty: "1", name: realProduct.included ? name + " · " + realProduct.included : name}];
 
   const handleAdd = () => {
     addItem(realProduct);
@@ -217,7 +71,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           <div className="flex items-center gap-3 shrink-0">
             <span className="hidden sm:inline text-[#555]">REF. {params.id.toUpperCase()}</span>
             <span className="hidden sm:inline w-1 h-1 bg-[#CCC] rounded-full" />
-            <span className={status === "Disponible" ? "text-emerald-600" : "text-amber-600"}>{status}</span>
+            <span className={status === "Dates à confirmer" ? "text-neutral-700" : "text-amber-900"}>{status}</span>
           </div>
         </div>
 
@@ -297,7 +151,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           {/* Frais d'agence — transparence client */}
           <div className="order-3 px-6 md:px-8 py-6 md:py-8 border-t lg:border-r border-black/10 bg-[#EBEBE6]/60 lg:col-start-1 lg:row-start-2">
             <p className="text-xs font-medium text-[#666] leading-relaxed"><span data-nosnippet="">
-              Chez Vision Adéquate, chaque équipement est soigneusement préparé avant d&apos;être remis à nos clients. Les frais d&apos;agence couvrent la recharge des batteries, les contrôles techniques, les tests de bon fonctionnement, le nettoyage, la maintenance préventive, le stockage sécurisé, l&apos;assurance du matériel ainsi que la préparation complète de votre commande. Notre objectif est simple : vous fournir un matériel irréprochable, prêt à être utilisé dès votre arrivée.
+              Le tarif comprend les frais d’agence. Dépôt de garantie et justificatifs d’assurance à confirmer avant la remise. Aucune couverture supplémentaire n’est présumée.
             </span></p>
           </div>
 
@@ -352,7 +206,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             <div className="px-8 md:px-14 pb-16 pt-4">
               <div className="text-[10px] font-semibold text-[#999] uppercase tracking-[0.25em] mb-4">Spécifications clés</div>
               <div className="flex flex-col">
-                {product.specs.map(([label, value]: [string, string], i: number) => (
+                {product.specs.map(([label, value], i: number) => (
                   <div key={i} className="flex justify-between items-center gap-4 py-4 border-b border-black/10">
                     <span className="text-xs font-semibold text-[#888] uppercase tracking-wider">{label}</span>
                     <span className="text-sm font-bold text-[#111] text-right">{value}</span>
@@ -376,14 +230,14 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             <div className="p-8 md:p-16 border-b border-black/10">
               <div className="flex items-start justify-between gap-4 mb-4">
                 <h2 className="flex items-center gap-4 text-2xl md:text-4xl font-black tracking-tighter uppercase leading-[0.9]">
-                  <PackageOpen className="w-6 h-6 md:w-9 md:h-9 shrink-0" /> Inclus dans<br className="hidden md:block" /> la valise.
+                  <PackageOpen className="w-6 h-6 md:w-9 md:h-9 shrink-0" /> Matériel chiffré.
                 </h2>
                 <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white bg-[#111] px-3 py-1.5">
                   {kit.length === 1 ? "1 référence" : `${kit.length} éléments`}
                 </span>
               </div>
               <p className="text-sm font-medium text-[#666] leading-relaxed max-w-md">
-                Chaque kit part contrôlé et prêt à tourner. Contenu vérifié pièce par pièce à la sortie comme au retour.
+                Seule la référence indiquée est comptée. Faites confirmer le détail de la valise, les batteries, le chargeur, les câbles et les supports nécessaires.
               </p>
             </div>
 
@@ -417,7 +271,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                 { q: "Comment réserver ?", a: "Ajoutez chaque référence au devis et indiquez vos dates. Envoyez ensuite votre demande par e-mail ou WhatsApp. La réservation est confirmée après validation du devis." },
                 { q: "Quels sont les horaires de retrait ?", a: "Du lundi au vendredi sur rendez-vous, retrait de 10 h à 14 h et retour de 15 h à 18 h. Pour une location le week-end, le retrait a lieu le vendredi et le retour le lundi." },
                 { q: "Quelle caution et quelle assurance prévoir ?", a: "Le montant de la caution dépend de la sélection. Demandez confirmation du montant et des justificatifs d’assurance à fournir avant le retrait. Consultez les conditions de location en bas de page." },
-                { q: "Livrez-vous sur le plateau ?", a: "Nous assurons la livraison par coursier dédié en Île-de-France (optionnel)." },
+                { q: "Livrez-vous sur le plateau ?", a: "Livraison à Paris et en Île-de-France sur devis, selon le lieu et la date." },
                 { q: "Votre matériel est-il en bon état ?", a: "Tous nos équipements sont contrôlés, nettoyés et testés avant chaque location. Nous demandons à nos clients de restituer le matériel dans l'état dans lequel il a été remis. En cas de perte, de casse ou de détérioration, des frais pourront être appliqués conformément au contrat de location." },
                 { q: "Comment utiliser le matériel ?", a: "Le matériel est destiné à une utilisation conforme à sa fonction. Toute modification, sous-location ou utilisation inadaptée est interdite. Notre équipe reste disponible pour répondre à vos questions et vous conseiller avant votre événement." }
               ].map((faq, i) => (
