@@ -57,7 +57,7 @@ export default function Devis() {
     }
     if (formData.type) lines.push(`Production : ${formData.type}`);
     lines.push("", "Matériel sélectionné :");
-    items.forEach(item => lines.push(`- ${item.quantity} × ${label(item)} · ${formatEuro(item.pricePerDay)} €/jour · ${statusLabel(item)}`));
+    items.forEach(item => lines.push(`- ${item.quantity} × ${label(item)} · ${formatEuro(item.pricePerDay)} €/jour · ${statusLabel(item)}${item.included ? " · " + item.included : ""}`));
     lines.push("", `Total estimé (${daysCount} jour${daysCount > 1 ? "s" : ""}) : ${formatEuro(total)} €`,
       `Dont ${formatEuro(fees)} € de frais d’agence inclus.`, "", logistics.pickup, logistics.request);
     return lines.join("\n");
@@ -129,11 +129,13 @@ export default function Devis() {
     doc.setFontSize(14);
     doc.text("DEMANDE DE DEVIS", 14, 60);
     doc.setFontSize(10);
-    doc.text(`Nom : ${formData.nom || "Non précisé"}`, 14, 70);
-    doc.text(`Société : ${formData.societe || "Non précisé"}`, 14, 76);
-    doc.text(`Email : ${formData.email || "Non précisé"}`, 14, 82);
-    doc.text(`Téléphone : ${formData.telephone || "Non précisé"}`, 14, 88);
-    
+    let clientY = 70;
+    for (const [field, value] of [["Nom",formData.nom],["Société",formData.societe],["Email",formData.email],["Téléphone",formData.telephone]]) {
+      const wrapped = doc.splitTextToSize(`${field} : ${value || "Non précisé"}`, 98);
+      doc.text(wrapped, 14, clientY);
+      clientY += 5 * wrapped.length + 1;
+    }
+
     doc.text(`Date de début : ${formatDate(dates.start)}`, 120, 70);
     doc.text(`Date de fin : ${formatDate(dates.end)}`, 120, 76);
     doc.text(`Type de production : ${formData.type || "Non précisé"}`, 120, 82);
@@ -141,7 +143,7 @@ export default function Devis() {
     // Add Table
     const tableColumn = ["Description", "Marque", "Quantité", "Prix unitaire / jour", "Total / jour"];
     const tableRows = items.map(item => [
-      item.model + " · " + statusLabel(item),
+      [item.model, statusLabel(item), item.included].filter(Boolean).join(" · "),
       item.brand,
       item.quantity.toString(),
       `${formatEuro(item.pricePerDay)} €`,
@@ -149,7 +151,7 @@ export default function Devis() {
     ]);
 
     autoTable(doc, {
-      startY: 100,
+      startY: Math.max(100, clientY + 6),
       head: [tableColumn],
       body: tableRows,
       theme: 'grid',
@@ -223,7 +225,7 @@ export default function Devis() {
                   </div>
                   <div className="min-w-0 p-4 lg:p-8 flex-1 flex flex-col justify-between">
                     <div className="flex justify-between items-start">
-                      <div>
+                      <div className="min-w-0 [overflow-wrap:anywhere]">
                         <div className="text-xs font-bold text-[#666] uppercase tracking-[0.2em] mb-2">{item.brand}</div>
                         <div className="text-lg break-words font-black uppercase tracking-tight">{item.model} {item.quantity > 1 ? `(x${item.quantity})` : ''}</div>
                       </div>

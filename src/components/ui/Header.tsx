@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { Menu, X } from "lucide-react";
@@ -20,6 +20,7 @@ const LOGO = "/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.pn
 export function Header({ variant = 'default' }: { variant?: 'default' | 'transparent' }) {
   const { items } = useCart();
   const itemCount = items.reduce((acc, i) => acc + i.quantity, 0);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Empêche le défilement de l'arrière-plan quand le menu est ouvert.
@@ -35,7 +36,10 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        toggle.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -93,6 +97,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
 
         {/* Bouton burger — mobile uniquement */}
         <button
+          ref={toggle}
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}

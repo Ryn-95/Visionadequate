@@ -40,12 +40,12 @@ export function Planner() {
       <h2 className="text-3xl font-black tracking-tight">Interview à deux voix</h2>
       <p className="my-3 max-w-3xl text-sm leading-relaxed">Un boîtier Sony E, le 24–70 mm GM II et un DJI Mic 2 (deux émetteurs et un récepteur). La liaison audio et le câble sont à vérifier. Hors pied, lumière, stockage et livraison.</p>
       <table className="compare w-full text-left text-sm">
-        <caption className="text-left text-xs leading-relaxed my-4">Budget indicatif pour un jour · Somme des tarifs du catalogue, frais d’agence inclus. Aucun stock en temps réel.</caption>
+        <caption className="text-left text-xs leading-relaxed my-4">Budget indicatif pour un jour · Somme des tarifs du catalogue, frais d’agence inclus. Calcul vérifié le 30 décembre 2026. Aucun stock en temps réel.</caption>
         <thead><tr>{["Boîtier seul","Optique + son","Trois références","Choix et limites"].map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead>
         <tbody>{options.map((parts,i) => {
           const [camera,optic,mic] = parts;
           const amount = budget(parts).total;
-          return <tr key={camera.id} className={index === i ? "bg-white" : ""}>
+          return <tr key={camera.id} className={!variant && index === i ? "bg-white" : ""}>
             <th scope="row">
               <Link className="flex items-center gap-3" href={productPath(camera)}>
                 <Image width={92} height={72} alt="" className="object-contain w-20 h-16 mix-blend-multiply" src={camera.imageUrl} />

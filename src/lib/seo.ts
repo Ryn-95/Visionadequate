@@ -184,9 +184,7 @@ const SERVICES = [
 /**
  * FAQ tarifaire affichée sur /tarifs.
  *
- * Cible la grappe de questions « combien coûte un photographe de mariage »
- * (~450 recherches/mois cumulées en France, difficulté 0 à 10). Les montants
- * reprennent la grille publiée sur la même page — toute modification de prix
+ * Les montants reprennent la grille publiée sur la même page — toute modification de prix
  * doit être répercutée ici.
  *
  * Source unique : consommée à la fois par l'affichage et par le JSON-LD, pour

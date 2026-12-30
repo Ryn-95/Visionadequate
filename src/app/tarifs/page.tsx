@@ -31,7 +31,7 @@ export default function TarifsPage() {
   const buildMessage = () => {
     let msg = `Bonjour Vision Adéquate, je souhaite faire une demande de devis prestation.\n\n`;
     if (formData.prestation) msg += `🎬 Prestation : ${formData.prestation}\n`;
-    if (formData.date) msg += `📅 Date souhaitée : ${new Date(formData.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })}\n`;
+    if (formData.date) msg += `📅 Date souhaitée : ${new Date(formData.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}\n`;
     if (formData.nom) msg += `👤 Nom : ${formData.nom}\n`;
     if (formData.telephone) msg += `📞 Téléphone : ${formData.telephone}\n`;
     if (formData.email) msg += `✉️ Email : ${formData.email}\n`;
@@ -39,7 +39,8 @@ export default function TarifsPage() {
     return msg;
   };
 
-  const isValid = formData.nom.trim() !== "" && (formData.email.trim() !== "" || formData.telephone.trim() !== "");
+  const invalidEmail = !!formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
+  const isValid = !invalidEmail && formData.nom.trim() !== "" && (formData.email.trim() !== "" || formData.telephone.trim() !== "");
 
   const handleWhatsApp = () => {
     if (!isValid) return;
@@ -378,7 +379,7 @@ export default function TarifsPage() {
 
                   {!isValid && (formData.nom || formData.email || formData.telephone) && (
                     <p className="text-[10px] font-bold uppercase tracking-widest text-red-400">
-                      Merci de renseigner votre nom et un email ou un téléphone.
+                      {invalidEmail ? "Vérifiez votre adresse e-mail." : "Merci de renseigner votre nom et un email ou un téléphone."}
                     </p>
                   )}
 
