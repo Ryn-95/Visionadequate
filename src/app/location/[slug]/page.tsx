@@ -69,7 +69,7 @@ export default function RentalPage({ params }: Props) {
               <p className="mt-3">Retrait sur rendez-vous à Garges-lès-Gonesse. Livraison sur devis à Paris et en Île-de-France.</p>
             </div>
           </div>
-          <section aria-label={group.label} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-[#111] mb-14">
+          <section id="choix" aria-label={group.label} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-[#111] mb-14">
             {items.map(p => <ProductCard key={p.id} product={p} viewMode="grid" />)}
           </section>
         </div>
