@@ -5,7 +5,7 @@ import { rentalAdvice } from "@/data/productAdvice";
 import { ArrowRight, ArrowLeft, ArrowUpRight, CheckCircle2, HelpCircle, PackageOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { useState, useRef } from "react";
+import { use, useState, useRef } from "react";
 import { label, statusLabel, logistics, conflicts, budget, exampleFor, productPath } from "@/lib/rental";
 import { products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -14,14 +14,15 @@ import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { formatEuro } from "@/lib/pricing";
 
-export default function ProductPage({ params }: { params: { id: string } }) {
+export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [added, setAdded] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const { addItem, items, loaded } = useCart();
 
   
   const touchStartX = useRef<number | null>(null);
-  const realProduct = products.find(p => p.id === params.id);
+  const realProduct = products.find(p => p.id === id);
   if (!realProduct) notFound();
   const product = {
     name: realProduct.model,
@@ -74,7 +75,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> <span className="hidden xs:inline sm:inline">Retour à l&apos;inventaire</span><span className="sm:hidden">Retour</span>
           </Link>
           <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline text-[#555]">REF. {params.id.toUpperCase()}</span>
+            <span className="hidden sm:inline text-[#555]">REF. {id.toUpperCase()}</span>
             <span className="hidden sm:inline w-1 h-1 bg-[#CCC] rounded-full" />
             <span className={status === "Dates à confirmer" ? "text-neutral-700" : "text-amber-900"}>{status}</span>
           </div>
@@ -102,7 +103,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                   width={960} height={800}
                   sizes="(max-width: 1024px) 85vw, 48vw"
                   unoptimized={!product.images[activeImage].endsWith(".png")}
-                  priority={activeImage === 0}
+                  preload={activeImage === 0}
                   src={product.images[activeImage]}
                   alt={`${name} en location chez Vision Adéquate – vue ${activeImage + 1}`}
                   draggable={false}
@@ -318,7 +319,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             {related.map((sugg, i) => (
               <Link href={`/catalogue/${sugg.id}`} key={i} className="group flex flex-col rounded-3xl overflow-hidden bg-white border border-black/10 hover:border-black/20 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] transition-all duration-500">
                 <div className="relative aspect-[4/3] p-10 flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,_#FFFFFF_0%,_#ECECE6_100%)]">
-                  <img
+                  <Image width={360} height={280} sizes="(max-width: 760px) 48vw, 320px"
                     src={sugg.imageUrl}
                     alt={`${sugg.brand} ${sugg.model} en location`}
                     loading="lazy"

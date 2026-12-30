@@ -34,7 +34,7 @@ export default function Home() {
               </div>
             </div>
             <div className="relative h-[32vh] md:h-[54vh] max-h-[640px]">
-              <Image fill priority sizes="(max-width: 768px) 90vw, 43vw" src="/assets/materiels/9---rig.jpg"
+              <Image fill preload sizes="(max-width: 768px) 90vw, 43vw" src="/assets/materiels/9---rig.jpg"
                 alt="Rig de caméra cinéma proposé par Vision Adéquate" className="object-contain mix-blend-multiply" />
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function Home() {
                         key={j}
                         className="flex items-center justify-center h-20 md:h-24 w-36 md:w-44 mx-2 md:mx-3 shrink-0 opacity-60 hover:opacity-100 transition-opacity duration-500"
                       >
-                        <img
+                        <Image width={180} height={96} unoptimized
                           src={partner.src}
                           alt={partner.alt}
                           loading="lazy"
@@ -277,7 +277,7 @@ export default function Home() {
               "/assets/portfolio-opt/mariage-sc.webp"
             ].map((src, i) => (
               <div key={i} className="aspect-square bg-[#222] overflow-hidden group">
-                <img
+                <Image unoptimized
                   src={src}
                   alt={i > 2 ? "Photographie de mariage par Vision Adéquate" : "Réalisation photo de Vision Adéquate"}
                   width={900}

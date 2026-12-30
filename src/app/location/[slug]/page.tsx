@@ -13,7 +13,7 @@ import { groups, groupFor, groupPath } from "@/data/rentals";
 import { breadcrumbJsonLd, catalogueJsonLd, findProduct, SITE_NAME } from "@/lib/seo";
 import { formatEuro } from "@/lib/pricing";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
   return groups.map(({ slug }) => ({ slug }));
@@ -28,8 +28,8 @@ function category(slug: string) {
   return { group, items, minimum };
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const { group, items, minimum } = category(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { group, items, minimum } = category((await params).slug);
   const title = `${group.title} en Val-d’Oise (95)`;
   const description = `${group.label} à la journée à Garges-lès-Gonesse (95). Comparez les ${items.length} références et préparez votre devis. Livraison sur demande à Paris et en Île-de-France.`;
   const path = groupPath(group);
@@ -41,8 +41,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function RentalPage({ params }: Props) {
-  const { group, items, minimum } = category(params.slug);
+export default async function RentalPage({ params }: Props) {
+  const { group, items, minimum } = category((await params).slug);
   const selection = group.selection.map(findProduct).filter((p): p is Product => !!p);
   const total = budget(selection).total;
   const crumbs = [

@@ -27,16 +27,19 @@ export default function Catalogue() {
 
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    try {
-      const previous = JSON.parse(sessionStorage.getItem("va:filters:v1") || "null");
-      if (previous && Array.isArray(previous.filters?.brands) && Array.isArray(previous.filters?.sensorFormat)
-        && Array.isArray(previous.filters?.priceRange) && typeof previous.searchQuery === "string") {
-        setFilters(previous.filters);
-        setSearchQuery(previous.searchQuery);
-        setSortBy(previous.sortBy);
-      }
-    } catch { /* La recherche reste utilisable sans stockage. */ }
-    setRestored(true);
+    const frame = requestAnimationFrame(() => {
+      try {
+        const previous = JSON.parse(sessionStorage.getItem("va:filters:v1") || "null");
+        if (previous && Array.isArray(previous.filters?.brands) && Array.isArray(previous.filters?.sensorFormat)
+          && Array.isArray(previous.filters?.priceRange) && typeof previous.searchQuery === "string") {
+          setFilters(previous.filters);
+          setSearchQuery(previous.searchQuery);
+          setSortBy(previous.sortBy);
+        }
+      } catch { /* La recherche reste utilisable sans stockage. */ }
+      setRestored(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
     if (!restored) return;

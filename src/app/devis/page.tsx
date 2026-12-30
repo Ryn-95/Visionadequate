@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { conflicts, label, logistics, statusLabel } from "@/lib/rental";
 import { motion } from "framer-motion";
@@ -88,7 +89,7 @@ export default function Devis() {
     
     // Convert logo image to base64 (logo is black on transparent — drawn on a white background for the PDF)
     const logoUrl = '/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png';
-    const logoImg = new Image();
+    const logoImg = new window.Image();
     const logoLoaded = await new Promise<boolean>((resolve) => {
       const timeout = window.setTimeout(() => resolve(false), 3500);
       logoImg.onload = () => { window.clearTimeout(timeout); resolve(true); };
@@ -211,7 +212,7 @@ export default function Devis() {
               items.map((item) => (
                 <div key={item.id} className="flex border-b border-[#111] group">
                   <div className="w-20 lg:w-36 shrink-0 border-r border-[#111] bg-[#EBEBE6] flex items-center justify-center p-2">
-                    <img src={item.imageUrl} alt={item.model} decoding="async" className="w-full h-full object-contain mix-blend-multiply" />
+                    <Image width={360} height={280} sizes="(max-width: 760px) 48vw, 320px" src={item.imageUrl} alt={item.model} decoding="async" className="w-full h-full object-contain mix-blend-multiply" />
                   </div>
                   <div className="min-w-0 p-4 lg:p-8 flex-1 flex flex-col justify-between">
                     <div className="flex justify-between items-start">

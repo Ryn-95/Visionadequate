@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -141,7 +142,7 @@ export default function PhotographeMariageValDoise() {
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {SHOTS.map((shot) => (
                 <div key={shot.src} className="overflow-hidden bg-[#EBEBE6]">
-                  <img
+                  <Image unoptimized
                     src={encodeURI(shot.src)}
                     alt={shot.alt}
                     loading="lazy" width={640} height={800}

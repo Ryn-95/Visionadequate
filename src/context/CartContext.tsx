@@ -29,18 +29,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [temporary, setTemporary] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(saved)) {
-        setItems(products.flatMap(product => {
-          const quantity = saved.find(v => v?.id === product.id)?.quantity;
-          return Number.isSafeInteger(quantity) && quantity > 0 ? [{...product, quantity}] : [];
-        }));
-      }
-      const d = JSON.parse(sessionStorage.getItem(dateKey) || "null");
-      if (typeof d?.start === "string" && typeof d?.end === "string") setDates(d);
-    } catch { setTemporary(true); }
-    setLoaded(true);
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(saved)) {
+          setItems(products.flatMap(product => {
+            const quantity = saved.find(v => v?.id === product.id)?.quantity;
+            return Number.isSafeInteger(quantity) && quantity > 0 ? [{...product, quantity}] : [];
+          }));
+        }
+        const d = JSON.parse(sessionStorage.getItem(dateKey) || "null");
+        if (typeof d?.start === "string" && typeof d?.end === "string") setDates(d);
+      } catch { setTemporary(true); }
+      setLoaded(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -48,7 +51,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(key, JSON.stringify(items.map(({id, quantity}) => ({id, quantity}))));
       sessionStorage.setItem(dateKey, JSON.stringify(dates));
-    } catch { setTemporary(true); }
+    } catch {
+      const frame = requestAnimationFrame(() => setTemporary(true));
+      return () => cancelAnimationFrame(frame);
+    }
   }, [items, dates, loaded, temporary]);
 
   function addSelection(list: Product[]) {

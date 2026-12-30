@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin, Mail } from "lucide-react";
 
@@ -53,7 +54,7 @@ export function Footer() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
           {/* Brand */}
           <div className="md:col-span-5">
-            <img
+            <Image unoptimized width={218} height={300}
               src={LOGO}
               alt="Vision Adéquate"
               loading="lazy"
