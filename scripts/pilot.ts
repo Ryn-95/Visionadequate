@@ -6,7 +6,7 @@ async function main() {
   const baseURL = process.env.BASE_URL || "http://127.0.0.1:3197";
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
   try {
-    for (const [i,id] of bodies.entries()) {
+    for (const [i,id] of Array.from(bodies.entries())) {
       const page = await browser.newPage({ baseURL, viewport: {width: 360, height: 800} });
       page.setDefaultTimeout(5000);
       const issues: string[] = [];

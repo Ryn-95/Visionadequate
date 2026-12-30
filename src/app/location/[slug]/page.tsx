@@ -1,3 +1,5 @@
+import { LensPicker } from "@/components/catalogue/LensPicker";
+import { minima, logistics, label, budget } from "@/lib/rental";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -22,14 +24,14 @@ function category(slug: string) {
   if (!group) notFound();
   const items = products.filter(p => p.category === group.key);
   if (!items.length) notFound();
-  const minimum = formatEuro(Math.min(...items.map(p => p.pricePerDay)));
+  const minimum = minima(items);
   return { group, items, minimum };
 }
 
 export function generateMetadata({ params }: Props): Metadata {
   const { group, items, minimum } = category(params.slug);
   const title = `${group.title} en Val-d’Oise (95)`;
-  const description = `${group.label} dès ${minimum} €/jour à Garges-lès-Gonesse (95). Comparez les ${items.length} références et préparez votre devis. Livraison sur demande à Paris et en Île-de-France.`;
+  const description = `${group.label} à la journée à Garges-lès-Gonesse (95). Comparez les ${items.length} références et préparez votre devis. Livraison sur demande à Paris et en Île-de-France.`;
   const path = groupPath(group);
   const image = encodeURI(items[0].imageUrl);
   return {
@@ -42,7 +44,7 @@ export function generateMetadata({ params }: Props): Metadata {
 export default function RentalPage({ params }: Props) {
   const { group, items, minimum } = category(params.slug);
   const selection = group.selection.map(findProduct).filter((p): p is Product => !!p);
-  const total = selection.reduce((sum, p) => sum + p.pricePerDay, 0);
+  const total = budget(selection).total;
   const crumbs = [
     { name: "Accueil", path: "/" },
     { name: "Locations", path: "/catalogue" },
@@ -61,15 +63,21 @@ export default function RentalPage({ params }: Props) {
           </nav>
           <div className="grid lg:grid-cols-[3fr_2fr] items-end gap-6 lg:gap-16 py-6 md:py-12">
             <div>
-              <p className="mb-5 text-xs font-bold tracking-widest uppercase">Val-d’Oise (95) · Dès {minimum} €/jour</p>
+              <p className="mb-5 text-xs font-bold tracking-widest uppercase">Val-d’Oise (95) · Tarifs par jour</p>
               <h1 className="text-[clamp(2rem,5vw,4.8rem)] leading-[0.98] font-black uppercase tracking-tighter [overflow-wrap:anywhere]">{group.title}</h1>
             </div>
             <div className="text-[#444] text-sm md:text-base leading-relaxed max-w-xl">
               <p>{group.summary}</p>
-              <p className="mt-3">Retrait sur rendez-vous à Garges-lès-Gonesse. Livraison sur devis à Paris et en Île-de-France.</p>
+              <p className="mt-3">{logistics.pickup} <Link href="/preparer-tournage" className="font-bold underline">Simuler un tournage</Link></p>
             </div>
           </div>
-          <section id="choix" aria-label={group.label} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-[#111] mb-14">
+          <ul className="text-sm grid md:grid-cols-2 gap-3 mb-8">
+            {minimum.map(([family,p]) => <li key={family}>
+              <strong>{family}</strong> · {p ? <Link className="underline" href={`/catalogue/${p.id}`}>{label(p)} dès {formatEuro(p.pricePerDay)} €/jour</Link> : "dates et référence à vérifier"}
+            </li>)}
+          </ul>
+          {group.key === "objectifs" && <LensPicker />}
+          <section aria-label={group.label} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-[#111] mb-14">
             {items.map(p => <ProductCard key={p.id} product={p} viewMode="grid" />)}
           </section>
         </div>
@@ -87,6 +95,7 @@ export default function RentalPage({ params }: Props) {
                   </Link>
                 ))}
                 <p className="text-xl font-bold my-5">{formatEuro(total)} € pour une journée</p>
+                <p className="mb-4 text-sm">Exemple indicatif, frais inclus. Vérifiez les supports, le stockage, les câbles et la compatibilité des accessoires avant de réserver.</p>
                 <QuoteSelection selection={selection} />
               </div>
             </div>
@@ -104,7 +113,7 @@ export default function RentalPage({ params }: Props) {
           </div>
           <div className="my-12 max-w-2xl">
             <h2 className="font-bold text-2xl mb-3">Préparer le retrait</h2>
-            <p className="text-sm leading-relaxed">Sélectionnez le matériel et indiquez vos dates dans le devis. Le retrait se fait du lundi au vendredi de 10 h à 14 h, le retour de 15 h à 18 h. Pour le week-end, prévoyez un retrait le vendredi et un retour le lundi. Une caution est demandée. La réservation est confirmée après validation du devis.</p>
+            <p className="text-sm leading-relaxed">{logistics.schedule} {logistics.terms} Dépôt et justificatifs d’assurance à vérifier. <Link className="underline" href="/#retrait">Modalités de retrait</Link> · <Link className="underline" href="/devis">Vérifier mes dates par e-mail ou WhatsApp</Link></p>
             {group.key === "drones" && <Link className="inline-block mt-4 underline" href="/tarifs#demande-devis">Demander une prestation de prise de vue</Link>}
           </div>
           <nav aria-label="Autres locations" className="flex flex-wrap gap-5 text-sm font-bold">

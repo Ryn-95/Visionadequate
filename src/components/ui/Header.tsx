@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 
 const LINKS = [
   { href: "/catalogue", label: "Locations" },
+  { href: "/preparer-tournage", label: "Tournage" },
   { href: "/tarifs", label: "Prestations" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/devis", label: "Devis" },

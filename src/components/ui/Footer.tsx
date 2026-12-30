@@ -12,6 +12,8 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 
 const NAV = [
+  { label: "Budgets de tournage", href: "/preparer-tournage" },
+  { label: "Retrait et retour", href: "/#retrait" },
   { label: "Locations", href: "/catalogue" },
   { label: "Prestations", href: "/tarifs" },
   { label: "Portfolio", href: "/portfolio" },

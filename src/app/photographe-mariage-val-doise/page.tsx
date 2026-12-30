@@ -20,7 +20,9 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/photographe-mariage-val-doise" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/assets/portfolio-web/mariage-ca/1.webp"] },
   openGraph: {
+    images: ["/assets/portfolio-web/mariage-ca/1.webp"],
     title: TITLE,
     description: DESCRIPTION,
     url: "/photographe-mariage-val-doise",

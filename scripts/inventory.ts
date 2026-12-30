@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { products } from "../src/data/products";
 import { groups } from "../src/data/rentals";
-import { bodies, conflicts, interview, resolve } from "../src/lib/rental";
+import { bodies, exampleFor, scenarios, conflicts, interview, resolve } from "../src/lib/rental";
 import { advice } from "../src/data/productAdvice";
 import assert from "node:assert/strict";
 
@@ -22,7 +22,7 @@ export function validate(pool = products) {
     if (p.check) console.warn(p.id, p.check);
   }
   for (const g of groups) assert(pool.some(p => p.category === g.key), g.slug);
-  for (const selection of [...groups.map(g => g.selection), ...bodies.map(interview)]) {
+  for (const selection of [...groups.map(g => g.selection), ...bodies.map(interview), ...scenarios.flatMap(s => s.variants), ...pool.map(p => exampleFor(p)?.parts.map(v => v.id) ?? [])]) {
     assert.equal(new Set(selection).size, selection.length);
     assert.deepEqual(conflicts(resolve(selection, pool)), []);
   }

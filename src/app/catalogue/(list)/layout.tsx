@@ -10,7 +10,9 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/catalogue" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/assets/materiels/9---rig.jpg"] },
   openGraph: {
+    images: ["/assets/materiels/9---rig.jpg"],
     title: TITLE,
     description: DESCRIPTION,
     url: "/catalogue",

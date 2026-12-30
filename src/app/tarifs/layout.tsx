@@ -16,7 +16,9 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/tarifs" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/assets/portfolio-web/mariage-sc/1.webp"] },
   openGraph: {
+    images: ["/assets/portfolio-web/mariage-sc/1.webp"],
     title: TITLE,
     description: DESCRIPTION,
     url: "/tarifs",

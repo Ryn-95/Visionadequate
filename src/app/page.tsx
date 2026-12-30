@@ -143,7 +143,7 @@ export default function Home() {
         {/* NOUVELLE SECTION: CONDITIONS DE LOCATION */}
         <section id="retrait" className="px-6 md:px-12 py-16 border-b border-[#111]">
           <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-[0.9] mb-24 text-center">
-            Conditions <br/> de Location.
+            Retrait et retour.
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border border-[#111]">
             {[
@@ -182,6 +182,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="mt-6 text-sm leading-relaxed">Depuis Sarcelles ou Paris, prévoyez le retrait à Garges-lès-Gonesse. Pour une livraison, indiquez le lieu de tournage et vos horaires dans le message. <a href="/documents/contrat-location.pdf" className="underline">Contrat (PDF)</a> · <a href="/documents/conditions-location.pdf" className="underline">Conditions (PDF)</a> · <Link href="/devis" className="underline">Préparer le devis</Link></p>
         </section>
 
         {/* PRODUCT GRID - Blueprint Architectural Style */}
@@ -310,8 +311,7 @@ export default function Home() {
                   Tarifs photo et vidéo.
                 </h2>
                 <p className="text-[#555] text-base md:text-lg font-medium leading-relaxed max-w-xl">
-                  Séance photo dès 120 €, vidéo dès 150 €. Pour votre mariage, découvrez <Link href="/preparer-tournage" className="font-bold text-sm underline underline-offset-4">Interview à deux · {formatEuro(budget(example).total)} €/jour ↗</Link>
-                <Link href="/photographe-mariage-val-doise" className="underline">nos reportages et nos formules dans le Val-d’Oise</Link>.
+                  Séance photo dès 120 €, vidéo dès 150 €. Pour votre mariage, découvrez <Link href="/photographe-mariage-val-doise" className="underline">nos reportages et nos formules dans le Val-d’Oise</Link>.
                 </p>
               </div>
               <div className="flex flex-col gap-4 shrink-0 w-full sm:w-auto">

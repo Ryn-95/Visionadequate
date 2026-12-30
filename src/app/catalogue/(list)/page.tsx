@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import Link from "next/link";
+import { availableForExample, matchesQuery, logistics } from "@/lib/rental";
+import { useState, useMemo, useEffect } from "react";
 import { RentalLinks } from "@/components/catalogue/RentalLinks";
 import { products } from "@/data/products";
 import { FilterSidebar } from "@/components/catalogue/FilterSidebar";
@@ -23,6 +25,25 @@ export default function Catalogue() {
     sensorFormat: [] as string[]
   });
 
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const previous = JSON.parse(sessionStorage.getItem("va:filters:v1") || "null");
+      if (previous && Array.isArray(previous.filters?.brands) && Array.isArray(previous.filters?.sensorFormat)
+        && Array.isArray(previous.filters?.priceRange) && typeof previous.searchQuery === "string") {
+        setFilters(previous.filters);
+        setSearchQuery(previous.searchQuery);
+        setSortBy(previous.sortBy);
+      }
+    } catch { /* La recherche reste utilisable sans stockage. */ }
+    setRestored(true);
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    try { sessionStorage.setItem("va:filters:v1", JSON.stringify({ filters, searchQuery, sortBy })); }
+    catch { /* La sélection reste en mémoire. */ }
+  }, [restored, filters, searchQuery, sortBy]);
+
   // Derived state: counts
   const counts = useMemo(() => {
     const acc: Record<string, number> = { all: products.length };
@@ -32,13 +53,12 @@ export default function Catalogue() {
     return acc;
   }, []);
 
-  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   // "A7 IV", "a7iv" et "A7-IV" doivent retrouver le même appareil.
   const filteredProducts = useMemo(() => {
     return products.filter(p => {
-      if (searchQuery && !normalize(`${p.brand} ${p.model} ${p.subcategory} ${p.id}`).includes(normalize(searchQuery))) return false;
+      if (searchQuery && !matchesQuery(p, searchQuery)) return false;
       if (filters.category && filters.category !== 'all' && p.category !== filters.category) return false;
-      if (filters.availableOnly && (!p.available || p.status)) return false;
+      if (filters.availableOnly && !availableForExample(p)) return false;
       if (filters.brands.length > 0 && !filters.brands.includes(p.brand)) return false;
       if (p.pricePerDay < filters.priceRange[0] || p.pricePerDay > filters.priceRange[1]) return false;
       if (filters.sensorFormat.length > 0 && (!p.sensorFormat || !filters.sensorFormat.includes(p.sensorFormat))) return false;
@@ -47,7 +67,7 @@ export default function Catalogue() {
       if (sortBy === 'price_asc') return a.pricePerDay - b.pricePerDay;
       if (sortBy === 'price_desc') return b.pricePerDay - a.pricePerDay;
       if (sortBy === 'new') return (b.badge === 'NOUVEAU' ? 1 : 0) - (a.badge === 'NOUVEAU' ? 1 : 0);
-      if (sortBy === 'availability') return (b.available ? 1 : 0) - (a.available ? 1 : 0);
+      if (sortBy === 'availability') return Number(availableForExample(b)) - Number(availableForExample(a));
       return 0; // relevance
     });
   }, [filters, sortBy, searchQuery]);
@@ -64,13 +84,15 @@ export default function Catalogue() {
       <main className="pt-[72px] md:pt-[96px]">
         <div className="px-6 md:px-12 py-7 border-b border-[#111]">
           <h1 className="font-black uppercase tracking-tight leading-tight text-2xl md:text-4xl">Location de matériel photo et vidéo</h1>
-          <p className="text-sm text-neutral-700 mt-2 mb-5">Comparez les tarifs à la journée. Retrait à Garges-lès-Gonesse (95) ou livraison sur devis en Île-de-France.</p>
+          <p className="text-sm text-neutral-700 mt-2 mb-5">Comparez les tarifs à la journée. {logistics.pickup} <Link href="/preparer-tournage" className="underline">Comparer les budgets</Link></p>
           <RentalLinks />
+          <input type="search" aria-label="Rechercher un modèle" placeholder="Modèle, marque, focale…" value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)} className="md:hidden w-full border border-black bg-white p-3 mt-4" />
         </div>
         <div className="flex flex-col md:flex-row min-h-screen">
         {/* MOBILE FILTER TOGGLE */}
         <button 
-          onClick={() => setShowMobileFilters(!showMobileFilters)}
+          aria-expanded={showMobileFilters} onClick={() => setShowMobileFilters(!showMobileFilters)}
           className="md:hidden w-full py-4 px-6 border-b border-[#111] flex justify-between items-center bg-[#F4F4F0] text-xs font-bold uppercase tracking-widest sticky top-[72px] z-40"
         >
           <span>{showMobileFilters ? "Masquer les filtres" : "Filtres & Catégories"}</span>
