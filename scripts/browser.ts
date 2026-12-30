@@ -1,5 +1,6 @@
 import { chromium, expect } from "@playwright/test";
-import { budget, bodies, interview, resolve } from "../src/lib/rental";
+import { products } from "../src/data/products";
+import { statusLabel, label, budget, bodies, interview, resolve } from "../src/lib/rental";
 import { formatEuro } from "../src/lib/pricing";
 
 async function run() {
@@ -145,6 +146,34 @@ async function run() {
     await blocked.getByRole("button",{name:/Ajouter la sélection/}).click();
     await blocked.waitForURL("**/devis");
     await expect(blocked.locator("main")).toContainText(formatEuro(budget(items).total)+"€");
+    const all=await create(360);
+    await all.goto("/catalogue");
+    await all.evaluate(ids=>localStorage.setItem("vision_adequate_cart",JSON.stringify(ids.map(id=>({id,quantity:1,pricePerDay:9999})))),products.map(p=>p.id));
+    await all.goto("/devis");
+    await expect(all.getByLabel(/^Retirer /)).toHaveCount(products.length);
+    await expect(all.locator("main")).toContainText(formatEuro(budget(products).total)+"€");
+    await all.getByText("Étape suivante").click();
+    const proof=all.waitForEvent("download");
+    await all.getByRole("button",{name:"PDF",exact:true}).click();
+    const pdfAll=await proof;
+    if(process.env.EVIDENCE) await pdfAll.saveAs(process.env.EVIDENCE+"/parc-test.pdf");
+    const recap=decodeURIComponent((await all.getByText("Ouvrir mon e-mail").getAttribute("href")) || "");
+    for(const product of products) {
+      expect(recap).toContain(label(product)+" · "+formatEuro(product.pricePerDay)+" €/jour · "+statusLabel(product));
+      if(product.included) expect(recap).toContain(product.included);
+      await all.goto("/catalogue/"+product.id);
+      await expect(all.getByRole("button",{name:"Déjà au devis"})).toBeDisabled();
+      expect(await all.evaluate(()=>document.documentElement.scrollWidth),product.id).toBe(360);
+      const gallery=product.gallery??[product.imageUrl];
+      for(const [j,src] of gallery.entries()) {
+        if(j) await all.getByLabel("Image suivante").click();
+        const img=all.locator('main img[alt*="– vue '+(j+1)+'"]');
+        await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth),{message:src}).toBeGreaterThan(0);
+        const u=new URL((await img.getAttribute("src"))!, baseURL);
+        expect(decodeURIComponent(u.searchParams.get("url") || u.pathname)).toEqual(src);
+      }
+    }
+    console.log(products.length,"fiches, galeries, ancien panier, PDF et récapitulatif vérifiés");
     expect(errors).toEqual([]);
     console.log("Retour, dates, panier, compatibilité, stockage refusé, PDF, événements et absence de doublons OK");
   } finally { await browser.close(); }

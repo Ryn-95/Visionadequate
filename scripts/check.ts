@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { load } from "cheerio";
+import { JSDOM } from "jsdom";
 import { existsSync } from "node:fs";
 import { validate } from "./inventory";
 import { products } from "../src/data/products";
@@ -41,6 +41,7 @@ for (const change of [{pricePerDay:-1},{agencyFee:Infinity},{imageUrl:"/absent.w
 assert.throws(()=>validate(products.filter(p=>p!==mic)));
 
 async function check() {
+  assert(["localhost","127.0.0.1"].includes(new URL(base).hostname));
   const sitemap = await (await fetch(base+"/sitemap.xml")).text();
   const paths=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),([,loc])=>{
     const u = new URL(loc);
@@ -50,25 +51,25 @@ async function check() {
   assert.equal(new Set(paths).size,paths.length);
   assert(!paths.includes("/devis"));
   paths.push("/devis");
-  const docs = new Map<string,ReturnType<typeof load>>();
+  const docs = new Map<string,Document>();
   const titles = new Set<string>(), descriptions = new Set<string>(), images=new Set<string>();
   const edges = new Map<string,Set<string>>();
   for (const path of paths) {
     const response=await fetch(base+path,{redirect:"manual"});
     assert.equal(response.status,200,path);
-    const $=load(await response.text());
-    docs.set(path,$);
-    const meta=(key:string)=>$(`meta[property="${key}"],meta[name="${key}"]`).attr("content") || "";
-    const title=$("title").first().text(), desc=meta("description");
+    const doc=new JSDOM(await response.text()).window.document;
+    docs.set(path,doc);
+    const meta=(key:string)=>doc.querySelector(`meta[property="${key}"],meta[name="${key}"]`)?.getAttribute("content") || "";
+    const title=doc.title, desc=meta("description");
     assert(title && desc && !titles.has(title) && !descriptions.has(desc),path+" titre ou description");
     titles.add(title); descriptions.add(desc);
-    assert($("h1").length===1 && $("h1").text().trim(),path+" H1");
-    assert.equal(new URL($('link[rel="canonical"]').attr("href")!).href,SITE_URL+path,path);
+    assert(doc.querySelectorAll("h1").length===1 && doc.querySelector("h1")?.textContent?.trim(),path+" H1");
+    assert.equal(new URL(doc.querySelector('link[rel="canonical"]')!.getAttribute("href")!).href,SITE_URL+path,path);
     assert.equal(new URL(meta("og:url")).href,SITE_URL+path,path);
     assert.equal(/noindex/i.test(meta("robots")+" "+response.headers.get("x-robots-tag")),path==="/devis",path);
     for(const k of ["og:image","twitter:image","og:title","twitter:title"]) assert(meta(k), path+" "+k);
     images.add(meta("og:image")); images.add(meta("twitter:image"));
-    const json=$('script[type="application/ld+json"]').toArray().map(el=>JSON.parse($(el).text()));
+    const json=Array.from(doc.querySelectorAll('script[type="application/ld+json"]'),el=>JSON.parse(el.textContent!));
     assert(json.length && !/InStock/.test(JSON.stringify(json)),path);
     const product=products.find(p=>path===productPath(p));
     if(product) {
@@ -77,39 +78,42 @@ async function check() {
       assert.equal(ld.offers.priceSpecification.referenceQuantity.unitCode,"DAY");
       assert.equal(ld.offers.priceSpecification.price,product.pricePerDay);
       assert(ld.offers.businessFunction.endsWith("#LeaseOut"));
-      const visible=compact($("main").text());
+      const visible=compact(doc.querySelector("main")!.textContent!);
       for(const token of [label(product),amount(product.pricePerDay),"Dont"+amount(product.agencyFee),statusLabel(product),product.included??"", "Garges-lès-Gonesse"])
         assert(visible.includes(compact(token)),path+" "+token);
     }
-    $("img").each((_,el)=>{
-      assert($(el).attr("alt")!==undefined && $(el).attr("src"),path+" image");
-      images.add($(el).attr("src")!);
+    doc.querySelectorAll("img").forEach(el=>{
+      assert(el.hasAttribute("alt") && el.getAttribute("src"),path+" image");
+      images.add(el.getAttribute("src")!);
     });
     const children=new Set<string>();
-    $("a[href]").each((_,el)=>{
-      const u=new URL($(el).attr("href")!,SITE_URL+path);
+    doc.querySelectorAll("a[href]").forEach(el=>{
+      const u=new URL(el.getAttribute("href")!,SITE_URL+path);
       if(u.origin===SITE_URL) children.add(u.pathname+u.hash);
     });
     edges.set(path,children);
   }
   for(const image of images) {
     const u=new URL(image,SITE_URL);
-    if(u.origin!==SITE_URL || u.pathname.startsWith("/opengraph-image")) continue;
+    assert.equal(u.origin,SITE_URL);
+    const r=await fetch(base+u.pathname+u.search,{method:"HEAD"});
+    assert(r.status===200 && r.headers.get("content-type")?.startsWith("image/"),"Image HTTP "+r.status+" "+image);
+    if(u.pathname.startsWith("/opengraph-image")) continue;
     const asset=u.searchParams.get("url") || u.pathname;
     assert(existsSync("public"+decodeURIComponent(asset)),asset);
   }
   for(const p of products) {
     const cat=groups.find(g=>g.key===p.category)!;
     for(const path of ["/catalogue","/location/"+cat.slug]) {
-      const $=docs.get(path)!;
-      const card=compact($(`a[href="${productPath(p)}"]`).text());
+      const doc=docs.get(path)!;
+      const card=compact(Array.from(doc.querySelectorAll(`a[href="${productPath(p)}"]`),el=>el.textContent).join(" "));
       for (const value of [p.model, statusLabel(p),amount(p.pricePerDay),"Dont"+amount(p.agencyFee)])
         assert(card.includes(compact(value)),path+" "+p.id+" "+value);
     }
     assert(docs.has(productPath(p)));
   }
   const planner=docs.get("/preparer-tournage")!;
-  bodies.forEach((id,i)=>assert(compact(planner("#interview tbody tr").eq(i).text()).includes(amount(budget(resolve(interview(id))).total))));
+  bodies.forEach((id,i)=>assert(compact(planner.querySelectorAll("#interview tbody tr")[i].textContent!).includes(amount(budget(resolve(interview(id))).total))));
   const reached=new Map([["/",0]]);
   const queue = ['/'];
   for(const path of queue) {
@@ -117,9 +121,9 @@ async function check() {
     for(const ref of edges.get(path)!) {
       const [child,hash]=ref.split("#");
       if (child.endsWith(".pdf")) { assert(existsSync("public"+child)); continue; }
-      const $=docs.get(child);
-      assert($,path+" → "+child);
-      if(hash) assert($(`[id="${decodeURIComponent(hash)}"]`).length,path+" → "+ref);
+      const doc=docs.get(child);
+      assert(doc,path+" → "+child);
+      if(hash) assert(doc.getElementById(decodeURIComponent(hash)),path+" → "+ref);
       if(!reached.has(child)) { reached.set(child,depth+1); queue.push(child); }
     }
   }
