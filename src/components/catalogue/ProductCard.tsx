@@ -1,6 +1,9 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
 
+
+import { statusLabel } from "@/lib/rental";
 import { Product } from "@/data/products";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,19 +19,10 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
   const isGrid = viewMode === 'grid';
   
   return (
-    <Link prefetch={false} href={`/catalogue/${product.id}`} className="group flex flex-col border-r border-b border-[#111] bg-[#F4F4F0] hover:bg-[#EBEBE6] transition-colors duration-300 h-full">
+    <Link onClick={() => recordEvent({name:"select_item", product})} prefetch={false} href={`/catalogue/${product.id}`} className="group flex flex-col border-r border-b border-[#111] bg-[#F4F4F0] hover:bg-[#EBEBE6] transition-colors duration-300 h-full">
       {/* Zone Image */}
       <div className="relative aspect-[4/3] p-12 flex items-center justify-center overflow-hidden border-b border-[#111]">
-        {product.badge && !product.status && (
-          <div className="absolute top-4 left-4 border border-[#111] text-[#111] px-2 py-1 text-[9px] font-bold tracking-[0.2em] uppercase">
-            {product.badge}
-          </div>
-        )}
-        {(!product.badge || product.status) && product.available && (
-          <div className="absolute top-4 left-4 border border-neutral-600 text-neutral-700 px-2 py-1 text-[9px] font-bold tracking-[0.2em] uppercase">
-            {product.status ?? "En stock"}
-          </div>
-        )}
+        <span className="absolute top-3 left-3 bg-[#F4F4F0] px-2 py-1 text-[11px] font-bold z-10">{statusLabel(product)}</span>
         <Image
           src={product.imageUrl}
           width={600} height={450}
@@ -50,7 +44,7 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
           </h3>
         </div>
         
-        <div className="flex justify-between items-end">
+        <div className="flex flex-wrap gap-3 justify-between items-end">
           <div className="flex flex-wrap gap-2">
             {product.specs.slice(0, 2).map((spec, i) => (
               <span key={i} className="text-[9px] font-mono text-[#555] uppercase tracking-widest bg-white border border-[#DDD] px-2 py-1">
@@ -58,11 +52,12 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
               </span>
             ))}
           </div>
-          <div className="text-right">
+          <div className="ml-auto text-right">
             <div className="font-black text-xl leading-none">{formatEuro(product.pricePerDay)}€</div>
             <div className="text-[9px] font-bold text-[#666] uppercase tracking-widest mt-1">/ Jour</div>
           </div>
         </div>
+        <p className="mt-3 text-xs">Dont {formatEuro(product.agencyFee)} € de frais inclus</p>
       </div>
     </Link>
   );

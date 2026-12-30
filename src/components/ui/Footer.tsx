@@ -1,3 +1,5 @@
+import { logoPath } from "@/lib/assets";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin, Mail } from "lucide-react";
 
@@ -12,6 +14,8 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 
 const NAV = [
+  { label: "Budgets de tournage", href: "/preparer-tournage" },
+  { label: "Retrait et retour", href: "/#retrait" },
   { label: "Locations", href: "/catalogue" },
   { label: "Prestations", href: "/tarifs" },
   { label: "Portfolio", href: "/portfolio" },
@@ -20,7 +24,6 @@ const NAV = [
   { label: "Photographe mariage 95", href: "/photographe-mariage-val-doise" },
 ];
 
-const LOGO = "/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png";
 
 export function Footer() {
   return (
@@ -51,8 +54,8 @@ export function Footer() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
           {/* Brand */}
           <div className="md:col-span-5">
-            <img
-              src={LOGO}
+            <Image width={218} height={300} sizes="(max-width: 767px) 35px, 47px"
+              src={logoPath}
               alt="Vision Adéquate"
               loading="lazy"
               decoding="async"

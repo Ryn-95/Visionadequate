@@ -1,3 +1,5 @@
+import { assetPath, logoPath } from "@/lib/assets";
+import { label, statusLabel } from "./rental";
 import { products, type Product } from "@/data/products";
 import { formatEuro } from "@/lib/pricing";
 
@@ -44,12 +46,12 @@ export const findProduct = (id: string) => products.find((p) => p.id === id);
  * l'intention de recherche réelle ("louer <modèle> <zone>").
  */
 export function productSeo(p: Product) {
-  const name = p.brand === "Générique" ? p.model : `${p.brand} ${p.model}`;
+  const name = label(p);
   const price = formatEuro(displayPrice(p));
   return {
     name,
     title: `Location ${name} – ${price} €/jour | Val-d’Oise (95)`,
-    description: `Location ${name} à ${price} €/jour à ${SITE_LOCALITY} (95), frais d’agence inclus. ${p.specs.slice(0, 2).join(" · ")}. Devis en ligne, livraison sur demande en Île-de-France.`,
+    description: `Location ${name} à ${price} €/jour à ${SITE_LOCALITY} (95), frais d’agence inclus. ${statusLabel(p)}. Devis en ligne, livraison sur demande en Île-de-France.`,
     price,
   };
 }
@@ -69,7 +71,7 @@ export function localBusinessJsonLd(): JsonLd {
     url: SITE_URL,
     email: SITE_EMAIL,
     image: url("/opengraph-image"),
-    logo: url(encodeURI("/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png")),
+    logo: url(logoPath),
     description:
       "Location de matériel photo et vidéo professionnel et prestations photo, vidéo et mariage en Val-d'Oise et en Île-de-France.",
     address: {
@@ -81,7 +83,6 @@ export function localBusinessJsonLd(): JsonLd {
     },
     areaServed: AREAS_SERVED.map((name) => ({ "@type": "Place", name })),
     sameAs: [SITE_INSTAGRAM],
-    priceRange: "€€",
     knowsAbout: [
       "location de matériel vidéo",
       "location de caméra",
@@ -110,20 +111,19 @@ export function productJsonLd(p: Product): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": url("/catalogue/" + p.id + "#materiel"),
     name,
     description,
     sku: p.id,
     category: categoryLabel(p.category),
-    image: url(encodeURI(p.imageUrl)),
+    image: (p.gallery ?? [p.imageUrl]).map(path => url(assetPath(path))),
     brand: p.brand === "Générique" ? undefined : { "@type": "Brand", name: p.brand },
     offers: {
       "@type": "Offer",
+      name: "Location à la journée · " + name,
       url: url(`/catalogue/${p.id}`),
       price,
       priceCurrency: "EUR",
-      availability: p.status ? undefined : p.available
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
       businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
       seller: { "@id": url("/#business") },
       priceSpecification: {
@@ -167,7 +167,7 @@ export function catalogueJsonLd(items = products, name = "Catalogue de location 
       "@type": "ListItem",
       position: i + 1,
       url: url(`/catalogue/${p.id}`),
-      name: `${p.brand} ${p.model}`,
+      name: label(p),
     })),
   };
 }
@@ -185,9 +185,7 @@ const SERVICES = [
 /**
  * FAQ tarifaire affichée sur /tarifs.
  *
- * Cible la grappe de questions « combien coûte un photographe de mariage »
- * (~450 recherches/mois cumulées en France, difficulté 0 à 10). Les montants
- * reprennent la grille publiée sur la même page — toute modification de prix
+ * Les montants reprennent la grille publiée sur la même page — toute modification de prix
  * doit être répercutée ici.
  *
  * Source unique : consommée à la fois par l'affichage et par le JSON-LD, pour

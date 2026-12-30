@@ -18,12 +18,12 @@ export function generateStaticParams() {
 /** Toute autre référence renvoie un 404 plutôt qu'une page dupliquée. */
 export const dynamicParams = false;
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
-}): Metadata {
-  const product = findProduct(params.id);
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const product = findProduct((await params).id);
   if (!product) return {};
 
   const { title, description, name } = productSeo(product);
@@ -51,14 +51,14 @@ export function generateMetadata({
   };
 }
 
-export default function ProductLayout({
+export default async function ProductLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const product = findProduct(params.id);
+  const product = findProduct((await params).id);
   if (!product) notFound();
   const group = groupFor(product.category);
 

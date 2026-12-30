@@ -1,5 +1,7 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
+
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Mail, MessageCircle, User, Phone, Calendar } from "lucide-react";
 import { useState } from "react";
@@ -29,7 +31,7 @@ export default function TarifsPage() {
   const buildMessage = () => {
     let msg = `Bonjour Vision Adéquate, je souhaite faire une demande de devis prestation.\n\n`;
     if (formData.prestation) msg += `🎬 Prestation : ${formData.prestation}\n`;
-    if (formData.date) msg += `📅 Date souhaitée : ${new Date(formData.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })}\n`;
+    if (formData.date) msg += `📅 Date souhaitée : ${new Date(formData.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}\n`;
     if (formData.nom) msg += `👤 Nom : ${formData.nom}\n`;
     if (formData.telephone) msg += `📞 Téléphone : ${formData.telephone}\n`;
     if (formData.email) msg += `✉️ Email : ${formData.email}\n`;
@@ -37,10 +39,12 @@ export default function TarifsPage() {
     return msg;
   };
 
-  const isValid = formData.nom.trim() !== "" && (formData.email.trim() !== "" || formData.telephone.trim() !== "");
+  const invalidEmail = !!formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
+  const isValid = !invalidEmail && formData.nom.trim() !== "" && (formData.email.trim() !== "" || formData.telephone.trim() !== "");
 
   const handleWhatsApp = () => {
     if (!isValid) return;
+    recordEvent({name:"quote_contact_click",activity:"prestation",channel:"whatsapp"});
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage())}`, "_blank");
     setSent(true);
   };
@@ -49,6 +53,7 @@ export default function TarifsPage() {
     if (!isValid) return;
     const subject = encodeURIComponent("Demande de devis prestation - " + (formData.prestation || formData.nom));
     const body = encodeURIComponent(buildMessage());
+    recordEvent({name:"quote_contact_click",activity:"prestation",channel:"email"});
     window.open(`mailto:contact.visionadequate@gmail.com?subject=${subject}&body=${body}`, "_blank");
     setSent(true);
   };
@@ -312,7 +317,7 @@ export default function TarifsPage() {
                     <label className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4">Prestation souhaitée</label>
                     <input
                       type="text"
-                      value={formData.prestation}
+                      aria-label="Prestation" value={formData.prestation}
                       onChange={(e) => setFormData({ ...formData, prestation: e.target.value })}
                       placeholder="Ex : Mariage — Pack complet 8H"
                       className="w-full bg-transparent border-b border-[#333] py-3 text-sm font-bold uppercase tracking-widest text-white placeholder:text-[#555] placeholder:normal-case placeholder:tracking-normal placeholder:font-medium focus:outline-none focus:border-white transition-colors"
@@ -324,7 +329,7 @@ export default function TarifsPage() {
                       <label className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4"><User className="w-3 h-3" /> Nom</label>
                       <input
                         type="text"
-                        value={formData.nom}
+                        aria-label="Nom" value={formData.nom}
                         onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
                         className="w-full bg-transparent border-b border-[#333] py-3 text-sm font-bold uppercase tracking-widest text-white focus:outline-none focus:border-white transition-colors"
                       />
@@ -333,7 +338,7 @@ export default function TarifsPage() {
                       <label className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4"><Calendar className="w-3 h-3" /> Date souhaitée</label>
                       <input
                         type="date"
-                        value={formData.date}
+                        aria-label="Date de prestation" value={formData.date}
                         onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                         className="w-full bg-transparent border-b border-[#333] py-3 text-sm font-bold uppercase tracking-widest text-white placeholder:text-[#555] focus:outline-none focus:border-white transition-colors cursor-pointer appearance-none [&::-webkit-calendar-picker-indicator]:invert"
                       />
@@ -345,7 +350,7 @@ export default function TarifsPage() {
                       <label className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4"><Mail className="w-3 h-3" /> Email</label>
                       <input
                         type="email"
-                        value={formData.email}
+                        aria-label="E-mail" value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full bg-transparent border-b border-[#333] py-3 text-sm font-bold uppercase tracking-widest text-white focus:outline-none focus:border-white transition-colors"
                       />
@@ -354,7 +359,7 @@ export default function TarifsPage() {
                       <label className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4"><Phone className="w-3 h-3" /> Téléphone</label>
                       <input
                         type="tel"
-                        value={formData.telephone}
+                        aria-label="Téléphone" value={formData.telephone}
                         onChange={(e) => setFormData({ ...formData, telephone: e.target.value })}
                         className="w-full bg-transparent border-b border-[#333] py-3 text-sm font-bold uppercase tracking-widest text-white focus:outline-none focus:border-white transition-colors"
                       />
@@ -364,7 +369,7 @@ export default function TarifsPage() {
                   <div>
                     <label className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4">Message (optionnel)</label>
                     <textarea
-                      value={formData.message}
+                      aria-label="Message" value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       rows={3}
                       placeholder="Détails, lieu, contexte du projet..."
@@ -374,7 +379,7 @@ export default function TarifsPage() {
 
                   {!isValid && (formData.nom || formData.email || formData.telephone) && (
                     <p className="text-[10px] font-bold uppercase tracking-widest text-red-400">
-                      Merci de renseigner votre nom et un email ou un téléphone.
+                      {invalidEmail ? "Vérifiez votre adresse e-mail." : "Merci de renseigner votre nom et un email ou un téléphone."}
                     </p>
                   )}
 

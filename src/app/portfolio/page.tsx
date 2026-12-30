@@ -1,10 +1,12 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 
+import sizes from "@/data/photoSizes.json";
 const BASE = "/assets/portfolio-web";
 
 // Images optimisées pour le web (1600px, WebP) — générées depuis les originaux
@@ -87,7 +89,7 @@ export default function PortfolioPage() {
                     key={i}
                     className="group relative mb-4 md:mb-5 overflow-hidden break-inside-avoid bg-[#161616]"
                   >
-                    <img
+                    <Image unoptimized {...(sizes as Record<string, {width:number; height:number}>)[src(section.folder,i)]}
                       src={src(section.folder, i)}
                       alt={`${section.group} — ${i + 1}`}
                       loading="lazy"

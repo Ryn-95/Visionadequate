@@ -34,7 +34,7 @@ export function ProductGrid({ products, viewMode, onReset }: ProductGridProps) {
   return (
     <div className="pb-16">
         <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#111]"
+          className="grid grid-cols-1 min-[940px]:grid-cols-2 min-[1270px]:grid-cols-3 border-t border-l border-[#111]"
         >
           {products.map((product) => (
             <ProductCard key={product.id} product={product} viewMode={viewMode} />

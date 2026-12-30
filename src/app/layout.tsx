@@ -39,6 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${HOME_TITLE} | ${SITE_NAME}`,
     description: HOME_DESCRIPTION,
+    images: [SITE_URL + "/opengraph-image"],
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: "fr_FR",
@@ -48,6 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${HOME_TITLE} | ${SITE_NAME}`,
     description: HOME_DESCRIPTION,
+    images: [SITE_URL + "/opengraph-image"],
   },
   // Renseigner NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION pour valider Search Console.
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION

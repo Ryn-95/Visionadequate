@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useRef } from "react";
 
 interface RangeSliderProps {
   min: number;
@@ -10,22 +10,18 @@ interface RangeSliderProps {
 }
 
 export function RangeSlider({ min, max, value, onChange }: RangeSliderProps) {
-  const [localValue, setLocalValue] = useState(value);
+  const localValue = value;
   const trackRef = useRef<HTMLDivElement>(null);
   
-  useEffect(() => {
-    setLocalValue(value);
-  }, [value]);
+
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMin = Math.min(Number(e.target.value), localValue[1] - 1);
-    setLocalValue([newMin, localValue[1]]);
     onChange([newMin, localValue[1]]);
   };
 
   const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newMax = Math.max(Number(e.target.value), localValue[0] + 1);
-    setLocalValue([localValue[0], newMax]);
     onChange([localValue[0], newMax]);
   };
 

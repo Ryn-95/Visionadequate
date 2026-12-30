@@ -1,32 +1,28 @@
 "use client";
+import { logoPath } from "@/lib/assets";
+import Image from "next/image";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+
 import { Menu, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 const LINKS = [
   { href: "/catalogue", label: "Locations" },
+  { href: "/preparer-tournage", label: "Tournage" },
   { href: "/tarifs", label: "Prestations" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/devis", label: "Devis" },
 ];
 
-const LOGO = "/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png";
 
 export function Header({ variant = 'default' }: { variant?: 'default' | 'transparent' }) {
   const { items } = useCart();
   const itemCount = items.reduce((acc, i) => acc + i.quantity, 0);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
-
-  // Referme le menu quand on change de page.
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
   // Empêche le défilement de l'arrière-plan quand le menu est ouvert.
   useEffect(() => {
     if (!menuOpen) return;
@@ -40,7 +36,10 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        toggle.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -54,9 +53,9 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
   useEffect(() => {
     if (variant !== 'transparent') return;
     const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    const frame = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); };
   }, [variant]);
 
   const solid = variant === 'default' || scrolled;
@@ -71,15 +70,15 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
         }`}
       >
         <Link href="/" className="hover:opacity-50 transition-opacity shrink-0" aria-label="Vision Adéquate — accueil">
-          <img
-            src={LOGO}
+          <Image width={218} height={300} sizes="(max-width: 767px) 27px, 36px"
+            src={logoPath}
             alt="Vision Adéquate"
             className="h-9 md:h-12 w-auto object-contain brightness-0"
           />
         </Link>
 
         {/* Navigation complète — à partir de md uniquement */}
-        <nav className="hidden md:flex items-center gap-10 text-xs font-semibold tracking-[0.15em] uppercase">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-10 text-xs font-semibold tracking-[0.15em] uppercase">
           {LINKS.map((link) => (
             <Link
               key={link.href}
@@ -98,6 +97,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
 
         {/* Bouton burger — mobile uniquement */}
         <button
+          ref={toggle}
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
@@ -123,7 +123,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
       <div
         id="menu-mobile"
         aria-hidden={!menuOpen}
-        className={`md:hidden fixed inset-0 z-40 bg-[#F4F4F0] pt-[72px] flex-col ${
+        className={`md:hidden fixed inset-0 z-40 bg-[#F4F4F0] pt-[72px] overflow-y-auto flex-col ${
           menuOpen ? 'flex' : 'hidden'
         }`}
       >

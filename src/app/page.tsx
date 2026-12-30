@@ -1,3 +1,4 @@
+import { bodies, budget, interview, label, logistics, resolve, statusLabel } from "@/lib/rental";
 import { products } from "@/data/products";
 import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, Microscope, HeadphonesIcon, MapPin, Mail, PlayCircle, Settings, Box, Package, RotateCcw } from "lucide-react";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { Footer } from "@/components/ui/Footer";
 import { formatEuro } from "@/lib/pricing";
 
 export default function Home() {
+  const example = resolve(interview(bodies[0]));
   return (
     <div className="min-h-screen bg-[#F4F4F0] text-[#111] font-sans selection:bg-[#111] selection:text-white">
       <Header variant="transparent" />
@@ -27,11 +29,12 @@ export default function Home() {
                 <Link href="/catalogue" className="inline-flex items-center gap-3 bg-[#111] text-white px-6 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333]">
                   Tarifs de location <ArrowRight className="w-4 h-4" />
                 </Link>
+                <Link href="/preparer-tournage" className="font-bold text-sm underline underline-offset-4">Interview à deux · {formatEuro(budget(example).total)} €/jour ↗</Link>
                 <Link href="/photographe-mariage-val-doise" className="text-sm font-bold underline underline-offset-4">Photo et vidéo de mariage</Link>
               </div>
             </div>
             <div className="relative h-[32vh] md:h-[54vh] max-h-[640px]">
-              <Image fill priority sizes="(max-width: 768px) 90vw, 43vw" src="/assets/materiels/9---rig.jpg"
+              <Image fill preload sizes="(max-width: 768px) 90vw, 43vw" src="/assets/materiels/9---rig.jpg"
                 alt="Rig de caméra cinéma proposé par Vision Adéquate" className="object-contain mix-blend-multiply" />
             </div>
           </div>
@@ -121,7 +124,7 @@ export default function Home() {
                         key={j}
                         className="flex items-center justify-center h-20 md:h-24 w-36 md:w-44 mx-2 md:mx-3 shrink-0 opacity-60 hover:opacity-100 transition-opacity duration-500"
                       >
-                        <img
+                        <Image width={180} height={96} unoptimized
                           src={partner.src}
                           alt={partner.alt}
                           loading="lazy"
@@ -138,9 +141,9 @@ export default function Home() {
         </section>
 
         {/* NOUVELLE SECTION: CONDITIONS DE LOCATION */}
-        <section className="px-6 md:px-12 py-32 border-b border-[#111]">
+        <section id="retrait" className="px-6 md:px-12 py-16 border-b border-[#111]">
           <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-[0.9] mb-24 text-center">
-            Conditions <br/> de Location.
+            Retrait et retour.
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border border-[#111]">
             {[
@@ -148,19 +151,19 @@ export default function Home() {
                 num: "01",
                 icon: Package,
                 title: "Retrait du matériel",
-                desc: "Retirez votre matériel directement auprès de notre agence ou profitez de notre service de livraison (sur devis). Les retraits s'effectuent du lundi au vendredi, de 10h00 à 14h00, sur rendez-vous. Pour les locations du week-end, le matériel est remis le vendredi et reste à votre disposition jusqu'au lundi, afin que vous puissiez profiter pleinement de votre événement."
+                desc: logistics.pickup + " " + logistics.schedule
               },
               {
                 num: "02",
                 icon: RotateCcw,
                 title: "Retour du matériel",
-                desc: "Les retours s'effectuent du lundi au vendredi, de 15h00 à 18h00, sur rendez-vous. Si vous avez bénéficié de notre service de livraison, nous pouvons également organiser la reprise du matériel selon les modalités convenues lors de votre réservation. Les locations effectuées pour le week-end sont restituées le lundi."
+                desc: "Prévoyez un état des lieux à la remise et au retour. " + logistics.terms
               },
               {
                 num: "03",
                 icon: ShieldCheck,
                 title: "Avant votre location",
-                desc: "Afin de garantir la disponibilité de nos équipements, toute réservation est confirmée après validation du devis. Une caution est demandée pour tout matériel loué. Chaque équipement est vérifié, testé et préparé avec soin avant sa remise pour vous garantir une prestation de qualité."
+                desc: "Faites préciser le dépôt de garantie au devis et préparez votre attestation d’assurance. Confirmez la couverture du matériel avec l’agence avant le retrait."
               }
             ].map((service, i) => (
               <div key={i} className="p-12 border-b md:border-b-0 md:border-r last:border-r-0 border-[#111] hover:bg-[#EBEBE6] transition-colors group">
@@ -179,10 +182,11 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="mt-6 text-sm leading-relaxed">Depuis Sarcelles ou Paris, prévoyez le retrait à Garges-lès-Gonesse. Pour une livraison, indiquez le lieu de tournage et vos horaires dans le message. <a href="/documents/contrat-location.pdf" className="underline">Contrat (PDF)</a> · <a href="/documents/conditions-location.pdf" className="underline">Conditions (PDF)</a> · <Link href="/devis" className="underline">Préparer le devis</Link></p>
         </section>
 
         {/* PRODUCT GRID - Blueprint Architectural Style */}
-        <section className="px-6 md:px-12 py-32 border-b border-[#111]">
+        <section className="px-6 md:px-12 py-16 border-b border-[#111]">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
             <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.9]">
               Sélection <br /> Technique
@@ -199,9 +203,9 @@ export default function Home() {
                 
                 {/* Zone Image */}
                 <div className="relative aspect-[4/3] p-12 flex items-center justify-center overflow-hidden border-b border-[#111]">
-                  {product.badge && (
+                  {(
                     <div className="absolute top-4 left-4 border border-[#111] text-[#111] px-2 py-1 text-[9px] font-bold tracking-[0.2em] uppercase">
-                      {product.badge}
+                      {statusLabel(product)}
                     </div>
                   )}
                   <Image width={640} height={480} sizes="(max-width: 768px) 90vw, 33vw"
@@ -242,41 +246,19 @@ export default function Home() {
           </div>
         </section>
 
-        {/* NOUVELLE SECTION: ÉCOSYSTÈME / SETUP */}
-        <section className="px-6 md:px-12 py-32 bg-[#EBEBE6]">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-[0.9]">Configurations <br/> Prêtes à tourner.</h2>
+        <section className="border-y border-black p-6 md:p-14 grid md:grid-cols-2 gap-6 items-center">
+          <div>
+            <h2 className="text-4xl md:text-5xl font-black tracking-tighter uppercase">Interview à deux</h2>
+            <p className="my-4 text-sm">Exemple à la journée, hors pied, lumière, stockage et livraison. Dates et connectique à confirmer.</p>
+            {example.map(p => <Link key={p.id} href={`/catalogue/${p.id}`} className="flex border-t border-black/30 py-3 justify-between text-sm font-bold">{label(p)}<span>{formatEuro(p.pricePerDay)} €</span></Link>)}
+            <p className="text-3xl font-black my-5">{formatEuro(budget(example).total)} € / jour</p>
+            <Link href="/preparer-tournage#interview" className="underline font-bold">Comparer les trois boîtiers et choisir mes dates →</Link>
           </div>
-          <div className="flex flex-col md:flex-row border border-[#111]">
-            <div className="w-full md:w-1/2 p-12 border-b md:border-b-0 md:border-r border-[#111] bg-white flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em] mb-4">Pack Documentaire</div>
-                <h3 className="text-3xl font-black uppercase tracking-tight mb-8">Setup FX3 Run & Gun</h3>
-                <ul className="space-y-4 font-mono text-sm mb-12">
-                  <li className="flex items-center gap-3"><PlayCircle className="w-4 h-4" /> Sony FX3 (Boîtier Nu)</li>
-                  <li className="flex items-center gap-3"><Settings className="w-4 h-4" /> Objectif 24-70mm GM II</li>
-                  <li className="flex items-center gap-3"><Box className="w-4 h-4" /> DJI RS3 Pro</li>
-                  <li className="flex items-center gap-3"><Microscope className="w-4 h-4" /> Filtres ND Freewell</li>
-                </ul>
-              </div>
-              <div className="flex flex-wrap gap-5 items-end justify-between pt-8 border-t border-[#EEE]">
-                <div>
-                  <div className="text-3xl font-black">{formatEuro(276)}€</div>
-                  <div className="text-[9px] font-bold text-[#666] uppercase tracking-widest mt-1">/ Jour (au lieu de {formatEuro(288)}€)</div>
-                </div>
-                <a href="mailto:contact.visionadequate@gmail.com?subject=Disponibilit%C3%A9%20du%20pack%20FX3%20Run%20%26%20Gun" className="bg-[#111] text-white px-6 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-[#333] transition-colors">
-                  Demander ce pack
-                </a>
-              </div>
-            </div>
-            <div className="w-full md:w-1/2 relative aspect-square md:aspect-auto flex items-center justify-center p-12 overflow-hidden bg-[#F4F4F0]">
-              <Image width={720} height={600} sizes="(max-width: 768px) 90vw, 45vw" src="/assets/Sony FX3deface.png" alt="Setup FX3" loading="lazy" decoding="async" className="w-full h-full object-contain mix-blend-multiply scale-110 hover:scale-125 transition-transform duration-700" />
-            </div>
-          </div>
+          <Image width={540} height={390} src={example[0].imageUrl} alt={label(example[0])} className="object-contain w-full max-h-80 mix-blend-multiply" />
         </section>
 
         {/* NOUVELLE SECTION: PORTFOLIO (Teaser) */}
-        <section className="px-6 md:px-12 py-32 border-b border-[#111] bg-[#111] text-white">
+        <section className="px-6 md:px-12 py-16 border-b border-[#111] bg-[#111] text-white">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
             <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.9]">
               Portfolio <br /> Visuel.
@@ -295,7 +277,7 @@ export default function Home() {
               "/assets/portfolio-opt/mariage-sc.webp"
             ].map((src, i) => (
               <div key={i} className="aspect-square bg-[#222] overflow-hidden group">
-                <img
+                <Image unoptimized
                   src={src}
                   alt={i > 2 ? "Photographie de mariage par Vision Adéquate" : "Réalisation photo de Vision Adéquate"}
                   width={900}

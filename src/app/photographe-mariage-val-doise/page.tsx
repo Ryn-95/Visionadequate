@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -20,7 +21,9 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/photographe-mariage-val-doise" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/assets/portfolio-web/mariage-ca/1.webp"] },
   openGraph: {
+    images: ["/assets/portfolio-web/mariage-ca/1.webp"],
     title: TITLE,
     description: DESCRIPTION,
     url: "/photographe-mariage-val-doise",
@@ -139,7 +142,7 @@ export default function PhotographeMariageValDoise() {
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {SHOTS.map((shot) => (
                 <div key={shot.src} className="overflow-hidden bg-[#EBEBE6]">
-                  <img
+                  <Image unoptimized
                     src={encodeURI(shot.src)}
                     alt={shot.alt}
                     loading="lazy" width={640} height={800}

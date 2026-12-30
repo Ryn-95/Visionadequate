@@ -43,7 +43,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
     <aside className="w-full md:sticky md:top-[96px] md:h-[calc(100vh-96px)] overflow-y-auto hide-scrollbar flex flex-col">
       
       {/* 0. RECHERCHE (MOBILE/DESKTOP) */}
-      <div className="border-b border-[#111] p-6 md:p-8 bg-[#EBEBE6] md:bg-transparent">
+      <div className="hidden md:block border-b border-[#111] p-8">
         <input 
           type="search" 
           value={searchQuery}
@@ -98,7 +98,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
           <Toggle 
             checked={filters.availableOnly} 
             onChange={(c) => setFilters({...filters, availableOnly: c})} 
-            label="En stock uniquement" 
+            label="Masquer les indisponibilités et les versions à vérifier"
           />
         </div>
       </div>

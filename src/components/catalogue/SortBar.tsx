@@ -18,7 +18,7 @@ export function SortBar({ count, viewMode, onViewModeChange, sortBy, onSortChang
       </div>
 
       <div className="flex items-center gap-8">
-        <select 
+        <select aria-label="Trier les références"
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value)}
           className="bg-transparent text-[#111] text-xs font-bold uppercase tracking-widest focus:outline-none cursor-pointer"
@@ -27,7 +27,7 @@ export function SortBar({ count, viewMode, onViewModeChange, sortBy, onSortChang
           <option value="price_asc">Prix croissant</option>
           <option value="price_desc">Prix décroissant</option>
           <option value="new">Nouveautés</option>
-          <option value="availability">Disponibilité</option>
+          <option value="availability">Statut</option>
         </select>
       </div>
     </div>
