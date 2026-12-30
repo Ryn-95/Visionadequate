@@ -43,7 +43,7 @@ export const groups: RentalGroup[] = [
     summary: "Flash de reportage, lumière continue, tube LED ou boîte à lumière. Distinguez la source lumineuse de ses accessoires avant de composer votre éclairage.",
     advice: [
       ["Portrait au flash", "Le Godox V1 Pro S est une option mobile pour un appareil Sony. Pour un portrait posé avec un flash séparé du boîtier, pensez à vérifier le déclencheur et le support avec l’agence."],
-      ["Interview filmée", "Une source continue comme le Litemons L300R permet de voir les ombres sur le visage avant d’enregistrer. Un PavoTube peut éclairer le fond indépendamment du sujet."],
+      ["Interview filmée", "Une source continue comme le Litemons LA300R permet de voir les ombres sur le visage avant d’enregistrer. Un PavoTube peut éclairer le fond indépendamment du sujet."],
       ["Diffuser la lumière", "Les softbox et le déclencheur ne produisent pas de lumière. Si vous possédez déjà une source, indiquez sa référence pour vérifier la fixation et les accessoires nécessaires."],
     ],
     selection: ["godox-litemons-l300r", "nanlite-pavotube-ii-30c"], example: "Lumière principale et fond de décor pour une interview",

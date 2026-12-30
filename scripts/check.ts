@@ -20,7 +20,7 @@ assert.equal(conflicts([camera,rf]).length,1);
 assert.equal(minima([maintenance])[0][1],undefined);
 for (const [id,queries] of Object.entries({
   "sony-a7iv":["Alpha 7 IV","A7IV","A7 IV"], "sony-a7siii":["A7S3","A7S III"],
-  "sony-fx3":["FX 3"], "dji-rs3":["RS3"], [zoom]:["24 70", "24-70 mm"]
+  "sony-fx3":["FX 3"], "dji-rs3":["RS3"], "godox-litemons-l300r":["L300R","LA300R"], [zoom]:["24 70", "24-70 mm"]
 })) for(const q of queries) assert(matchesQuery(resolve([id])[0],q),q);
 assert.equal(quoteDuration("","").days,1);
 for (const [a,b,n] of [["2030-01-31","2030-01-31",1],["2030-01-31","2030-02-01",2],

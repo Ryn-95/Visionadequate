@@ -124,6 +124,7 @@ export const products: Product[] = [
   {
     id: 'dji-rs3-mini',
     slug: 'dji-rs3-mini',
+    manual: 'https://www.dji.com/fr/rs-3-mini/specs',
     brand: 'DJI',
     model: 'RS 3 Mini',
     category: 'stabilisation',
@@ -190,6 +191,7 @@ export const products: Product[] = [
   {
     id: 'dji-rs3',
     slug: 'dji-rs3',
+    manual: 'https://www.dji.com/fr/rs-3/specs',
     brand: 'DJI',
     model: 'RS 3',
     category: 'stabilisation',
@@ -345,6 +347,7 @@ export const products: Product[] = [
   {
     id: 'canon-rf-24-70',
     slug: 'canon-rf-24-70',
+    manual: 'https://files.canon-europe.com/files/webcontent/rf-lens-world/features/rf-lineup/index.html',
     brand: 'Canon',
     model: 'RF 24-70mm f/2.8 L IS USM',
     category: 'objectifs',
@@ -362,6 +365,7 @@ export const products: Product[] = [
   {
     id: 'canon-rf-70-200',
     slug: 'canon-rf-70-200',
+    manual: 'https://files.canon-europe.com/files/webcontent/rf-lens-world/features/rf-lineup/index.html',
     brand: 'Canon',
     model: 'RF 70-200mm f/2.8 L IS USM',
     category: 'objectifs',
@@ -395,6 +399,7 @@ export const products: Product[] = [
   {
     id: 'dji-osmo-pocket-4p',
     slug: 'dji-osmo-pocket-4p',
+    manual: 'https://www.dji.com/fr/osmo-pocket-4p',
     brand: 'DJI',
     model: 'Osmo Pocket 4P',
     category: 'cameras',
@@ -411,8 +416,10 @@ export const products: Product[] = [
   {
     id: 'godox-litemons-l300r',
     slug: 'godox-litemons-l300r',
+    manual: 'https://www.godox.com/product-c/LA150R-LA200R-LA300R-LA300Bi.html',
     brand: 'Godox',
-    model: 'Litemons L300R',
+    model: 'Litemons LA300R',
+    aliases: ['Litemons L300R'],
     category: 'eclairage',
     subcategory: 'Éclairage continu',
     specs: ['Vidéo', 'Studio'],
@@ -427,6 +434,7 @@ export const products: Product[] = [
   {
     id: 'godox-s120t',
     slug: 'godox-s120t',
+    manual: 'https://www.godox.com/product-d/ST-Series.html',
     brand: 'Godox',
     model: 'S120T Softbox',
     category: 'eclairage',
@@ -475,6 +483,7 @@ export const products: Product[] = [
   {
     id: 'insta360-luna-ultra',
     slug: 'insta360-luna-ultra',
+    manual: 'https://onlinemanual.insta360.com/lunaultra/en-us/specs/specs',
     brand: 'Insta360',
     model: 'Luna Ultra',
     category: 'cameras',
@@ -525,6 +534,7 @@ export const products: Product[] = [
   {
     id: 'panasonic-lumix-s-pro-70-200',
     slug: 'panasonic-lumix-s-pro-70-200',
+    manual: 'https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-e70200-2/',
     brand: 'Panasonic',
     model: 'Lumix S PRO 70-200mm f/2.8',
     category: 'objectifs',
@@ -646,6 +656,7 @@ export const products: Product[] = [
   {
     id: 'dji-mini-5-pro-rc-2',
     slug: 'dji-mini-5-pro-rc-2',
+    manual: 'https://www.dji.com/fr/mini-5-pro/specs',
     brand: 'DJI',
     model: 'Mini 5 Pro (DJI RC 2)',
     category: 'drones',
