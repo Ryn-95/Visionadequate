@@ -70,7 +70,7 @@ export function Header({ variant = 'default' }: { variant?: 'default' | 'transpa
         }`}
       >
         <Link href="/" className="hover:opacity-50 transition-opacity shrink-0" aria-label="Vision Adéquate — accueil">
-          <Image unoptimized width={218} height={300}
+          <Image width={218} height={300} sizes="(max-width: 767px) 27px, 36px"
             src={logoPath}
             alt="Vision Adéquate"
             className="h-9 md:h-12 w-auto object-contain brightness-0"

@@ -54,7 +54,7 @@ export function Footer() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
           {/* Brand */}
           <div className="md:col-span-5">
-            <Image unoptimized width={218} height={300}
+            <Image width={218} height={300} sizes="(max-width: 767px) 35px, 47px"
               src={logoPath}
               alt="Vision Adéquate"
               loading="lazy"
