@@ -1,5 +1,7 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
+
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -55,7 +57,7 @@ export function Planner() {
             <td><strong className="text-3xl tracking-tight block">{euro(amount)}</strong>par jour {i > 0 && `(${amount >= base ? "+" : ""}${euro(amount-base)})`}</td>
             <td><p className="max-w-sm">{notes[i]}</p>
               <a className="inline-block font-bold underline underline-offset-4 py-3" href="#selection"
-                onClick={() => {setVariant(null); setIndex(i); setRemoved([]); setLens(zoom);}}>Choisir cette configuration ↓</a>
+                onClick={() => {recordEvent({name:"compare_models",usage:"interview"}); setVariant(null); setIndex(i); setRemoved([]); setLens(zoom);}}>Choisir cette configuration ↓</a>
             </td>
           </tr>;
         })}</tbody>
@@ -72,7 +74,7 @@ export function Planner() {
           return <div key={ids[0]} className="bg-white mt-2 p-4 text-sm">
             <p>{parts.map(p => <Link className="underline inline-block mr-3" key={p.id} href={productPath(p)}>{label(p)}{!availableForExample(p) && " · " + statusLabel(p)}</Link>)}</p>
             <a href="#selection" className="inline-block py-3 font-bold" onClick={() => {
-              setVariant(ids); setRemoved([]); setLens(parts.find(p => p.category === "objectifs")?.id ?? zoom);
+              recordEvent({name:"compare_models",usage:s.id === "nuit" ? "nuit" : "mouvement"}); setVariant(ids); setRemoved([]); setLens(parts.find(p => p.category === "objectifs")?.id ?? zoom);
             }}>Modifier · {euro(amount)}/jour {i > 0 && `(${diff >= 0 ? "+" : ""}${euro(diff)})`} ↓</a>
           </div>;
         })}

@@ -1,5 +1,7 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
+
 
 import { statusLabel } from "@/lib/rental";
 import { Product } from "@/data/products";
@@ -17,7 +19,7 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
   const isGrid = viewMode === 'grid';
   
   return (
-    <Link prefetch={false} href={`/catalogue/${product.id}`} className="group flex flex-col border-r border-b border-[#111] bg-[#F4F4F0] hover:bg-[#EBEBE6] transition-colors duration-300 h-full">
+    <Link onClick={() => recordEvent({name:"select_item", product})} prefetch={false} href={`/catalogue/${product.id}`} className="group flex flex-col border-r border-b border-[#111] bg-[#F4F4F0] hover:bg-[#EBEBE6] transition-colors duration-300 h-full">
       {/* Zone Image */}
       <div className="relative aspect-[4/3] p-12 flex items-center justify-center overflow-hidden border-b border-[#111]">
         <span className="absolute top-3 left-3 bg-[#F4F4F0] px-2 py-1 text-[11px] font-bold z-10">{statusLabel(product)}</span>

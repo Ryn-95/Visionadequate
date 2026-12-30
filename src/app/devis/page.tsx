@@ -1,11 +1,13 @@
 "use client";
+
+import { recordEvent } from "@/lib/events";
 import Image from "next/image";
 
 import { conflicts, label, logistics, statusLabel } from "@/lib/rental";
 import { motion } from "framer-motion";
 import { ArrowRight, Trash2, Calendar, Video, User, Building2, Mail, Phone, Plus, Download, MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
@@ -14,6 +16,9 @@ import { formatEuro, quoteTotals, quoteDuration } from "@/lib/pricing";
 export default function Devis() {
   const [step, setStep] = useState(1);
   const { items, removeItem, dates, setDates, changeQuantity, temporary } = useCart();
+  useEffect(() => {
+    if (items.length) recordEvent({name:"begin_quote",activity:"location"});
+  }, [items.length]);
   const [handoff, setHandoff] = useState<"pdf" | "whatsapp" | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState("");
@@ -71,6 +76,7 @@ export default function Devis() {
   };
 
   const prepareWhatsApp = () => {
+    recordEvent({name:"quote_contact_click",activity:"location",channel:"whatsapp"});
     setHandoff("whatsapp");
     setCopyStatus("");
     setStep(3);
@@ -167,6 +173,7 @@ export default function Devis() {
 
     // Prepare the PDF locally. An email draft is never proof of delivery.
     doc.save(`Devis_Vision_Adequate_${formData.nom || "Client"}.pdf`);
+    recordEvent({name:"quote_pdf_generated",activity:"location"});
     setHandoff("pdf");
     setCopyStatus("");
     setStep(3);
@@ -409,11 +416,11 @@ export default function Devis() {
                 <div className="w-full max-w-sm flex flex-col gap-3">
                   {handoff === "pdf" ? (
                     <>
-                      <a href={emailUrl} className="px-5 py-4 bg-white text-[#111] text-xs font-bold uppercase tracking-widest hover:bg-gray-200 transition-colors">Ouvrir mon e-mail</a>
+                      <a onClick={() => recordEvent({name:"quote_contact_click",activity:"location",channel:"email"})} href={emailUrl} className="px-5 py-4 bg-white text-[#111] text-xs font-bold uppercase tracking-widest hover:bg-gray-200 transition-colors">Ouvrir mon e-mail</a>
                       <button type="button" onClick={handleGenerateDevis} disabled={!canPrepare || generatingPdf} className="px-5 py-4 border border-[#555] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#222] disabled:opacity-50">Télécharger le PDF à nouveau</button>
                     </>
                   ) : (
-                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-4 bg-[#25D366] text-[#111] text-xs font-bold uppercase tracking-widest hover:bg-[#1DA851] transition-colors">Ouvrir WhatsApp</a>
+                    <a onClick={prepareWhatsApp} href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-4 bg-[#25D366] text-[#111] text-xs font-bold uppercase tracking-widest hover:bg-[#1DA851] transition-colors">Ouvrir WhatsApp</a>
                   )}
                   <button type="button" onClick={copyRecap} className="px-5 py-4 border border-[#555] text-white text-xs font-bold uppercase tracking-widest hover:bg-[#222] transition-colors">Copier le récapitulatif</button>
                   {copyStatus && <p role="status" className="text-xs text-[#bbb]">{copyStatus}</p>}

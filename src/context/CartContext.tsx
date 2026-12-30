@@ -1,5 +1,7 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
+
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { products, type Product } from "@/data/products";
 
@@ -58,6 +60,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, dates, loaded, temporary]);
 
   function addSelection(list: Product[]) {
+    for (const product of products) {
+      if (list.some(p => p.id === product.id) && !items.some(i => i.id === product.id))
+        recordEvent({name:"add_to_quote", product});
+    }
     setItems(current => {
       const missing = products.filter(p => list.some(v => v.id === p.id) && !current.some(i => i.id === p.id));
       return [...current, ...missing.map(p => ({ ...p, quantity: 1 }))];

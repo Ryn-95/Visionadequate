@@ -1,11 +1,13 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
+
 import { groupFor, groupPath } from "@/data/rentals";
 import { rentalAdvice } from "@/data/productAdvice";
 import { ArrowRight, ArrowLeft, ArrowUpRight, CheckCircle2, HelpCircle, PackageOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { use, useState, useRef } from "react";
+import { use, useEffect, useState, useRef } from "react";
 import { label, statusLabel, logistics, conflicts, budget, exampleFor, productPath } from "@/lib/rental";
 import { products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -23,6 +25,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   
   const touchStartX = useRef<number | null>(null);
   const realProduct = products.find(p => p.id === id);
+  useEffect(() => {
+    if (realProduct) recordEvent({name:"view_item", product:realProduct});
+  }, [realProduct]);
   if (!realProduct) notFound();
   const product = {
     name: realProduct.model,

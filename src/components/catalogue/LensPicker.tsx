@@ -1,5 +1,7 @@
 "use client";
 
+import { recordEvent } from "@/lib/events";
+
 import { useState } from "react";
 import Link from "next/link";
 import { products, type Mount } from "@/data/products";
@@ -27,7 +29,7 @@ export function LensPicker() {
     <h2 className="text-2xl font-black tracking-tight">Quelle optique pour mon boîtier ?</h2>
     <div className="grid md:grid-cols-3 gap-3 my-5">
       {fields.map(f => <label key={f.title} className="text-sm font-bold min-w-0">{f.title}
-        <select className="w-full border border-black bg-white p-3 mt-2 font-normal" value={f.value} onChange={e => f.change(e.target.value)}>
+        <select className="w-full border border-black bg-white p-3 mt-2 font-normal" value={f.value} onChange={e => { f.change(e.target.value); recordEvent({name:"check_compatibility"}); }}>
           {f.options.map(([value,name]) => <option key={value} value={value}>{name}</option>)}
         </select>
       </label>)}
