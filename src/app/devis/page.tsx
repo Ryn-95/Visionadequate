@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Trash2, Calendar, Video, User, Building2, Mail, Phone, Plus, Download, MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
@@ -34,7 +34,6 @@ export default function Devis() {
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
-  const [isClient, setIsClient] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -46,10 +45,6 @@ export default function Devis() {
     email: "",
     telephone: ""
   });
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "Non précisé";
@@ -201,8 +196,6 @@ export default function Devis() {
     }
   };
 
-  if (!isClient) return null;
-
   return (
     <div className="min-h-screen bg-[#F4F4F0] text-[#111] font-sans selection:bg-[#111] selection:text-white">
       <Header variant="default" />
@@ -212,15 +205,23 @@ export default function Devis() {
         {/* COLONNE GAUCHE - Récapitulatif Matériel */}
         <div className="w-full md:w-1/2 border-r border-[#111] flex flex-col">
           <div className="p-8 md:p-12 border-b border-[#111]">
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.9]">
-              Matériel <br/> Sélectionné.
+            <h1 className="text-4xl lg:text-6xl font-black tracking-tighter uppercase leading-[0.95]">
+              Devis de <br/> location.
             </h1>
+            <p className="text-sm leading-relaxed mt-5 text-neutral-700">
+              Sélectionnez vos équipements et vos dates pour obtenir une estimation, frais d’agence inclus. Pour réserver, transmettez votre demande par e-mail ou WhatsApp.
+            </p>
           </div>
           
           <div className="flex-1 overflow-y-auto">
             {items.length === 0 ? (
               <div className="p-12 text-center text-[#666] text-sm font-bold uppercase tracking-widest">
                 Votre sélection est vide.
+                <div className="mt-6 normal-case tracking-normal">
+                  <Link className="underline underline-offset-4" href="/catalogue">Choisir mon matériel</Link>
+                  <span className="block my-3">ou</span>
+                  <Link className="underline underline-offset-4" href="/tarifs#demande-devis">Demander un devis photo ou vidéo</Link>
+                </div>
               </div>
             ) : (
               items.map((item) => (
@@ -267,7 +268,7 @@ export default function Devis() {
 
           <div className="flex-1 p-8 md:p-12">
             {step === 1 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+              <motion.div initial={false} animate={{ opacity: 1 }} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div>
                     <label htmlFor="quote-date-start" className="flex items-center gap-2 text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-4"><Calendar className="w-3 h-3" /> Date de début</label>

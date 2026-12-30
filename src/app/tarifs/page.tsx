@@ -71,7 +71,7 @@ export default function TarifsPage() {
           {/* Arrière-plan décoratif */}
           <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.03]">
             <div className="absolute top-10 left-10 text-[20vw] font-black leading-none">PRICING</div>
-            <div className="absolute bottom-10 right-10 text-[20vw] font-black leading-none">2026</div>
+            <div className="absolute bottom-10 right-10 text-[20vw] font-black leading-none">PHOTO</div>
           </div>
 
           <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
@@ -83,10 +83,10 @@ export default function TarifsPage() {
                   <span className="text-[10px] font-bold text-[#111] uppercase tracking-[0.3em]">Investissement</span>
                 </div>
                 <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-[0.95] mb-6 max-w-2xl">
-                  Grille tarifaire prestation photo et vidéo.
+                  Tarifs photo, vidéo et mariage.
                 </h1>
                 <p className="text-[#555] text-base md:text-lg font-medium leading-relaxed max-w-xl">
-                  Transparence absolue sur nos prestations. Conçue pour les productions d&apos;excellence, sans compromis sur la qualité.
+                  Sélectionnez une formule pour préparer votre demande. Pour un mariage, <a href="#mariage" className="underline">comparez les tarifs de 4 h à 12 h</a> ou découvrez <Link href="/photographe-mariage-val-doise" className="underline">nos reportages dans le Val-d’Oise</Link>.
                 </p>
               </div>
             </div>
@@ -151,14 +151,14 @@ export default function TarifsPage() {
               <div className="md:col-span-7 space-y-12">
 
                 {/* Block Mariage Premium (Gros block) */}
-                <div className="bg-white border border-[#111] p-8 md:p-12 relative">
-                  <div className="absolute top-8 right-8 w-16 h-16 border border-[#111] rounded-full flex items-center justify-center">
+                <div id="mariage" className="scroll-mt-28 bg-white border border-[#111] p-6 lg:p-10 relative">
+                  <div className="hidden xl:flex absolute top-8 right-8 w-16 h-16 border border-[#111] rounded-full items-center justify-center">
                     <div className="w-2 h-2 bg-[#111] rounded-full animate-pulse"></div>
                   </div>
                   <h3 className="text-3xl font-black uppercase tracking-tight mb-2">Mariage</h3>
                   <p className="text-[#666] text-sm mb-10 font-medium">L&apos;expérience complète : Photo & Vidéo simultanées.</p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3 gap-4">
                     <button onClick={() => choosePrestation("Mariage — Pack complet 4H (1200€)")} className="border border-[#111] p-6 hover:bg-[#111] hover:text-white transition-colors group text-left">
                       <div className="text-[10px] font-bold uppercase tracking-widest mb-4 group-hover:text-[#888]">Pack 4H</div>
                       <div className="text-3xl font-black mb-2">1200€</div>
@@ -281,15 +281,15 @@ export default function TarifsPage() {
                 <div className="w-16 h-16 border-2 border-emerald-500 rounded-full flex items-center justify-center mb-8 mx-auto">
                   <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
                 </div>
-                <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter mb-6">Demande envoyée.</h2>
+                <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter mb-6">Demande préparée.</h2>
                 <p className="text-sm font-medium text-[#888] max-w-md mx-auto">
-                  Merci ! Nous revenons vers vous rapidement pour finaliser votre devis prestation.
+                  Confirmez l’envoi dans votre messagerie ou dans WhatsApp pour que nous recevions votre demande. Si rien ne s’ouvre, écrivez à contact.visionadequate@gmail.com.
                 </p>
                 <button
                   onClick={() => setSent(false)}
                   className="mt-8 inline-block border-b border-[#555] pb-1 text-[10px] font-bold text-[#888] hover:text-white uppercase tracking-[0.2em] transition-colors"
                 >
-                  Faire une nouvelle demande
+                  Revenir à ma demande
                 </button>
               </div>
             ) : (

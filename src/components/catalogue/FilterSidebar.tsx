@@ -29,6 +29,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
   };
 
   const resetFilters = () => {
+    setSearchQuery?.("");
     setFilters({
       category: null,
       availableOnly: false,
@@ -46,7 +47,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
         <input 
           type="search" 
           value={searchQuery}
-          placeholder="RECHERCHE..." 
+          aria-label="Rechercher un modèle" placeholder="RECHERCHE..."
           className="w-full bg-transparent border-b border-[#111] py-2 text-xs font-bold uppercase tracking-widest text-[#111] focus:outline-none transition-colors placeholder:text-[#888]"
           onChange={(e) => setSearchQuery?.(e.target.value)}
         />
@@ -67,7 +68,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
           </button>
           
           {[
-            { id: 'cameras', label: 'Caméras Cinéma', icon: Video },
+            { id: 'cameras', label: 'Caméras et photo', icon: Video },
             { id: 'objectifs', label: 'Objectifs', icon: Aperture },
             { id: 'eclairage', label: 'Éclairage', icon: Lightbulb },
             { id: 'stabilisation', label: 'Stabilisation', icon: Move },
@@ -75,7 +76,7 @@ export function FilterSidebar({ filters, setFilters, counts, searchQuery = "", s
             { id: 'drones', label: 'Drones', icon: Plane },
             { id: 'moniteurs', label: 'Moniteurs', icon: Monitor },
             { id: 'accessoires', label: 'Accessoires', icon: Wrench },
-          ].map(cat => (
+          ].filter(cat => counts[cat.id] > 0).map(cat => (
             <button 
               key={cat.id}
               onClick={() => handleCategoryChange(cat.id)}

@@ -4,14 +4,13 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import { CartProvider } from "@/context/CartContext";
-import Loader from "@/components/ui/Loader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { localBusinessJsonLd, websiteJsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-const HOME_TITLE = "Location matériel photo & vidéo en Val-d'Oise (95)";
+const HOME_TITLE = "Location matériel photo et vidéo | Val-d’Oise (95)";
 const HOME_DESCRIPTION =
-  "Location de caméras Sony, objectifs, drones DJI et stabilisateurs en Val-d'Oise et Île-de-France. Prestations photo, vidéo et mariage. Devis en ligne immédiat.";
+  "Louez une caméra Sony, un objectif ou un drone DJI à Garges-lès-Gonesse (Val-d’Oise). Tarifs à la journée et devis en ligne. Livraison sur demande en Île-de-France.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -66,7 +65,6 @@ export default function RootLayout({
       <body className="font-sans bg-[#F4F4F0] text-[#111] overflow-x-hidden">
         <JsonLd data={[localBusinessJsonLd(), websiteJsonLd()]} />
         <CartProvider>
-          <Loader />
           {children}
         </CartProvider>
       </body>

@@ -12,6 +12,7 @@ export type Product = {
   gallery?: string[];
   description?: string;
   available: boolean;
+  status?: "En location" | "Maintenance";
   badge?: 'NOUVEAU' | 'EXCLUSIF' | 'PRO';
   imageUrl: string;
   sensorFormat?: 'Super 35' | 'Full Frame' | 'Micro 4/3' | 'MFT';
@@ -34,6 +35,7 @@ export const products: Product[] = [
   },
   {
     id: 'sony-fx3',
+    status: 'En location',
     slug: 'sony-fx3',
     brand: 'Sony',
     model: 'FX3',
@@ -78,6 +80,7 @@ export const products: Product[] = [
   },
   {
     id: 'sony-14mm-gm',
+    status: 'Maintenance',
     slug: 'sony-14mm-gm',
     brand: 'Sony',
     model: '14mm f/1.8 GM',

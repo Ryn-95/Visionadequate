@@ -44,14 +44,12 @@ export const findProduct = (id: string) => products.find((p) => p.id === id);
  * l'intention de recherche réelle ("louer <modèle> <zone>").
  */
 export function productSeo(p: Product) {
-  const name = `${p.brand} ${p.model}`;
+  const name = p.brand === "Générique" ? p.model : `${p.brand} ${p.model}`;
   const price = formatEuro(displayPrice(p));
   return {
     name,
-    title: `Location ${name} — ${price}€/jour en Val-d'Oise (95)`,
-    description: `Louez le ${name} (${p.subcategory}) chez Vision Adéquate à ${SITE_LOCALITY}. ${p.specs.join(
-      " · "
-    )}. ${price}€ par jour, matériel testé avant chaque départ. Devis immédiat, livraison en Île-de-France.`,
+    title: `Location ${name} – ${price} €/jour | Val-d’Oise (95)`,
+    description: `Location ${name} à ${price} €/jour à ${SITE_LOCALITY} (95), frais d’agence inclus. ${p.specs.slice(0, 2).join(" · ")}. Devis en ligne, livraison sur demande en Île-de-France.`,
     price,
   };
 }
@@ -65,13 +63,13 @@ type JsonLd = Record<string, unknown>;
 export function localBusinessJsonLd(): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "PhotographyBusiness"],
+    "@type": "LocalBusiness",
     "@id": url("/#business"),
     name: SITE_NAME,
     url: SITE_URL,
     email: SITE_EMAIL,
     image: url("/opengraph-image"),
-    logo: url("/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png"),
+    logo: url(encodeURI("/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png")),
     description:
       "Location de matériel photo et vidéo professionnel et prestations photo, vidéo et mariage en Val-d'Oise et en Île-de-France.",
     address: {
@@ -117,16 +115,16 @@ export function productJsonLd(p: Product): JsonLd {
     sku: p.id,
     category: categoryLabel(p.category),
     image: url(encodeURI(p.imageUrl)),
-    brand: { "@type": "Brand", name: p.brand },
+    brand: p.brand === "Générique" ? undefined : { "@type": "Brand", name: p.brand },
     offers: {
       "@type": "Offer",
       url: url(`/catalogue/${p.id}`),
       price,
       priceCurrency: "EUR",
-      availability: p.available
+      availability: p.status ? undefined : p.available
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      businessFunction: "https://purl.org/goodrelations/v1#LeaseOut",
+      businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
       seller: { "@id": url("/#business") },
       priceSpecification: {
         "@type": "UnitPriceSpecification",
@@ -159,13 +157,13 @@ export function breadcrumbJsonLd(
 }
 
 /** Catalogue complet, exposé en liste pour aider Google à découvrir les fiches. */
-export function catalogueJsonLd(): JsonLd {
+export function catalogueJsonLd(items = products, name = "Catalogue de location — matériel photo et vidéo"): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Catalogue de location — matériel photo et vidéo",
-    numberOfItems: products.length,
-    itemListElement: products.map((p, i) => ({
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: url(`/catalogue/${p.id}`),
@@ -210,7 +208,7 @@ export const PRICING_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Comment choisir son photographe de mariage ?",
-    a: "Regardez un reportage complet et pas seulement les meilleures images d'un portfolio : c'est la régularité sur toute une journée qui compte. Vérifiez que le style correspond au vôtre, que le tarif est clair et écrit, et que le matériel est professionnel et doublé en cas de panne. Notre portfolio présente des mariages entiers, du préparatif à la soirée.",
+    a: "Regardez un reportage complet et pas seulement les meilleures images d'un portfolio : c'est la régularité sur toute une journée qui compte. Vérifiez que le style correspond au vôtre, que le tarif est clair et écrit, et que le matériel est professionnel et doublé en cas de panne. Notre portfolio rassemble une sélection de cinq reportages de mariage.",
   },
   {
     q: "Proposez-vous des prises de vue par drone ?",

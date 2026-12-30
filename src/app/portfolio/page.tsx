@@ -50,8 +50,9 @@ export default function PortfolioPage() {
               Portfolio.
             </h1>
             <p className="mt-6 md:mt-8 md:ml-auto text-[#999] font-medium text-sm md:text-base leading-relaxed max-w-md md:text-right">
-              Nos histoires en images — photo &amp; vidéo, capturées avec le
-              matériel que nous louons chaque jour.
+              Mariages et shootings automobiles en Île-de-France.
+              <Link href="/photographe-mariage-val-doise" className="mt-3 block text-white underline underline-offset-4">Découvrir les formules mariage dans le 95</Link>
+              <Link href="/tarifs#demande-devis" className="mt-3 block text-white underline underline-offset-4">Demander un devis photo ou vidéo</Link>
             </p>
           </div>
         </header>
@@ -89,7 +90,7 @@ export default function PortfolioPage() {
                     <img
                       src={src(section.folder, i)}
                       alt={`${section.group} — ${i + 1}`}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       className="block w-full h-auto object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035]"
                     />

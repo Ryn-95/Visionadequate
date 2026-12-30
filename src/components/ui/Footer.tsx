@@ -54,13 +54,13 @@ export function Footer() {
             <img
               src={LOGO}
               alt="Vision Adéquate"
-              loading="eager"
+              loading="lazy"
               decoding="async"
               className="h-12 md:h-16 w-auto object-contain invert mb-7"
             />
             <p className="text-sm text-white/50 max-w-xs leading-relaxed">
-              Le juste équipement. La pleine vision. Location de matériel cinéma
-              &amp; vidéo, préparé et testé avec une rigueur chirurgicale.
+              Location de matériel photo et vidéo à Garges-lès-Gonesse (95).
+              Retrait sur rendez-vous et livraison sur devis en Île-de-France.
             </p>
           </div>
 
@@ -125,7 +125,7 @@ export function Footer() {
           <span>© 2026 Vision Adéquate. Tous droits réservés.</span>
           <div className="flex gap-8">
             <a
-              href="/assets/RYN/Contrat LOCATION + CGL/Contrat ADÉQUATE .pdf"
+              href="/documents/contrat-location.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors"
@@ -133,12 +133,12 @@ export function Footer() {
               Contrat de location
             </a>
             <a
-              href="/assets/RYN/Contrat LOCATION + CGL/CGL_Location_Audiovisuel_Clauses.pdf"
+              href="/documents/conditions-location.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors"
             >
-              CGV
+              Conditions de location
             </a>
           </div>
         </div>

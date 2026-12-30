@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { groupFor, groupPath } from "@/data/rentals";
 import { products } from "@/data/products";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -59,6 +60,7 @@ export default function ProductLayout({
 }) {
   const product = findProduct(params.id);
   if (!product) notFound();
+  const group = groupFor(product.category);
 
   return (
     <>
@@ -68,6 +70,7 @@ export default function ProductLayout({
           breadcrumbJsonLd([
             { name: "Accueil", path: "/" },
             { name: "Locations", path: "/catalogue" },
+            ...(group ? [{ name: group.label, path: groupPath(group) }] : []),
             {
               name: `${product.brand} ${product.model}`,
               path: `/catalogue/${product.id}`,

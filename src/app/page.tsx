@@ -1,9 +1,8 @@
-"use client";
-
 import { products } from "@/data/products";
 import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, Microscope, HeadphonesIcon, MapPin, Mail, PlayCircle, Settings, Box, Package, RotateCcw } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { RentalLinks } from "@/components/catalogue/RentalLinks";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { formatEuro } from "@/lib/pricing";
@@ -13,49 +12,31 @@ export default function Home() {
     <div className="min-h-screen bg-[#F4F4F0] text-[#111] font-sans selection:bg-[#111] selection:text-white">
       <Header variant="transparent" />
 
-      <main className="pt-24 md:pt-32">
-        {/* HERO SECTION - Typographie Massive & Image Flottante */}
-        <section className="px-6 md:px-12 min-h-[85vh] flex flex-col justify-between">
-          <div className="flex flex-col md:flex-row items-start justify-between gap-12 mt-12">
-            
-            {/* Texte Gauche */}
-            <div className="w-full md:w-1/2 z-10 relative">
-              <motion.h1 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="text-[12vw] md:text-[8vw] font-black tracking-tighter leading-[0.85] uppercase"
-              >
-                La Norme <br/>
-                Absolue.
-              </motion.h1>
-              
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="mt-12 flex flex-col sm:flex-row gap-8 items-start sm:items-center"
-              >
-                <Link href="/catalogue" className="group flex items-center justify-center gap-3 bg-[#111] text-white px-8 py-5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333] transition-colors">
-                  Accéder au catalogue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+      <main className="pt-[72px] md:pt-[96px]">
+        <section className="px-6 md:px-12 py-10 lg:py-16">
+          <div className="max-w-[1550px] mx-auto grid md:grid-cols-[55fr_45fr] gap-5 md:gap-10 items-center">
+            <div className="relative z-10">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] mb-6">Garges-lès-Gonesse · Val-d’Oise (95)</p>
+              <h1 className="text-[10.6vw] md:text-[5.55vw] 2xl:text-[88px] font-black tracking-tighter leading-[0.94] uppercase">
+                Location de<br />matériel<br />photo &amp; vidéo.
+              </h1>
+              <p className="mt-6 text-base leading-relaxed text-neutral-700 max-w-lg">
+                Caméras Sony, objectifs, drones DJI et éclairage à la journée. Retrait sur rendez-vous dans le 95 ou livraison sur devis à Paris et en Île-de-France.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-5">
+                <Link href="/catalogue" className="inline-flex items-center gap-3 bg-[#111] text-white px-6 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333]">
+                  Tarifs de location <ArrowRight className="w-4 h-4" />
                 </Link>
-                <p className="text-sm font-medium text-[#555] max-w-xs leading-relaxed">
-                  Location de matériel cinématographique pour les productions qui exigent la perfection technique.
-                </p>
-              </motion.div>
+                <Link href="/photographe-mariage-val-doise" className="text-sm font-bold underline underline-offset-4">Photo et vidéo de mariage</Link>
+              </div>
             </div>
-
-            {/* Image Droite */}
-            <div className="w-full md:w-1/2 relative h-[50vh] md:h-[70vh]">
-              <motion.img 
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                src="/assets/materiels/9---rig.jpg" 
-                alt="Rig Cinéma" 
-                className="w-full h-full object-contain mix-blend-multiply md:scale-125 origin-center md:origin-right"
-              />
+            <div className="relative h-[32vh] md:h-[54vh] max-h-[640px]">
+              <Image fill priority sizes="(max-width: 768px) 90vw, 43vw" src="/assets/materiels/9---rig.jpg"
+                alt="Rig de caméra cinéma proposé par Vision Adéquate" className="object-contain mix-blend-multiply" />
             </div>
+          </div>
+          <div className="mt-6 md:mt-10 max-w-[1550px] mx-auto">
+            <RentalLinks />
           </div>
         </section>
 
@@ -63,12 +44,12 @@ export default function Home() {
         <section className="border-y border-[#111] bg-[#111] text-[#F4F4F0] py-3 overflow-hidden flex whitespace-nowrap">
           <div className="animate-marquee flex items-center gap-8 text-[10px] font-mono font-bold tracking-[0.3em] uppercase">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="flex items-center gap-8">
+              <div key={i} aria-hidden={i > 0} className="flex items-center gap-8">
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-3 h-3" /> Contrôle Qualité Strict</span>
                 <span className="w-1 h-1 bg-white rounded-full" />
-                <span className="flex items-center gap-2"><HeadphonesIcon className="w-3 h-3" /> Support Plateau 24/7</span>
+                <span className="flex items-center gap-2"><HeadphonesIcon className="w-3 h-3" /> Retrait sur rendez-vous</span>
                 <span className="w-1 h-1 bg-white rounded-full" />
-                <span className="flex items-center gap-2"><Box className="w-3 h-3" /> Livraison France Entière</span>
+                <span className="flex items-center gap-2"><Box className="w-3 h-3" /> Livraison sur devis</span>
                 <span className="w-1 h-1 bg-white rounded-full" />
               </div>
             ))}
@@ -87,18 +68,18 @@ export default function Home() {
               </div>
               <div className="space-y-8 text-sm md:text-base font-medium text-[#555] leading-relaxed">
                 <p className="text-xl md:text-2xl font-bold text-[#111] leading-tight">
-                  Nous ne sommes pas de simples loueurs. Vision Adéquate réunit trois expertises : la location de matériel, la photographie et la vidéo.
+                  Besoin de matériel ou d’une équipe pour votre tournage ?
                 </p>
                 <p>
-                  Que vous louiez un équipement ou fassiez appel à nos prestations, nous accordons la même importance à la qualité, à la fiabilité et au sens du détail, pour vous accompagner sereinement dans tous vos projets.
+                  Pour tourner vous-même, comparez la <Link href="/catalogue/sony-fx3" className="underline">Sony FX3</Link>, l’<Link href="/catalogue/sony-a7siii" className="underline">A7S III</Link> et l’<Link href="/catalogue/sony-a7iv" className="underline">A7 IV</Link>. Pour confier les prises de vue à notre équipe, découvrez nos <Link href="/tarifs" className="underline">prestations photo et vidéo</Link>.
                 </p>
               </div>
             </div>
             <div className="w-full md:w-1/2 flex items-center justify-center">
-              <img
+              <Image width={720} height={720} sizes="(max-width: 768px) 90vw, 45vw"
                 src="/assets/L'Agence.png"
                 alt="Manifeste Vision Adéquate"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 className="w-full h-auto max-h-[70vh] object-contain"
               />
@@ -143,7 +124,7 @@ export default function Home() {
                         <img
                           src={partner.src}
                           alt={partner.alt}
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
                           className={`w-auto object-contain ${partner.className}`}
                         />
@@ -223,10 +204,11 @@ export default function Home() {
                       {product.badge}
                     </div>
                   )}
-                  <img
+                  <Image width={640} height={480} sizes="(max-width: 768px) 90vw, 33vw"
+                    unoptimized={!product.imageUrl.endsWith(".png")}
                     src={product.imageUrl}
-                    alt={product.model}
-                    loading="eager"
+                    alt={`${product.brand} ${product.model} en location`}
+                    loading="lazy"
                     decoding="async"
                     className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
                   />
@@ -277,18 +259,18 @@ export default function Home() {
                   <li className="flex items-center gap-3"><Microscope className="w-4 h-4" /> Filtres ND Freewell</li>
                 </ul>
               </div>
-              <div className="flex items-end justify-between pt-8 border-t border-[#EEE]">
+              <div className="flex flex-wrap gap-5 items-end justify-between pt-8 border-t border-[#EEE]">
                 <div>
                   <div className="text-3xl font-black">{formatEuro(276)}€</div>
                   <div className="text-[9px] font-bold text-[#666] uppercase tracking-widest mt-1">/ Jour (au lieu de {formatEuro(288)}€)</div>
                 </div>
-                <Link href="/devis" className="bg-[#111] text-white px-6 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-[#333] transition-colors">
-                  Réserver ce pack
-                </Link>
+                <a href="mailto:contact.visionadequate@gmail.com?subject=Disponibilit%C3%A9%20du%20pack%20FX3%20Run%20%26%20Gun" className="bg-[#111] text-white px-6 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-[#333] transition-colors">
+                  Demander ce pack
+                </a>
               </div>
             </div>
             <div className="w-full md:w-1/2 relative aspect-square md:aspect-auto flex items-center justify-center p-12 overflow-hidden bg-[#F4F4F0]">
-              <img src="/assets/Sony FX3deface.png" alt="Setup FX3" loading="eager" decoding="async" className="w-full h-full object-contain mix-blend-multiply scale-110 hover:scale-125 transition-transform duration-700" />
+              <Image width={720} height={600} sizes="(max-width: 768px) 90vw, 45vw" src="/assets/Sony FX3deface.png" alt="Setup FX3" loading="lazy" decoding="async" className="w-full h-full object-contain mix-blend-multiply scale-110 hover:scale-125 transition-transform duration-700" />
             </div>
           </div>
         </section>
@@ -315,10 +297,10 @@ export default function Home() {
               <div key={i} className="aspect-square bg-[#222] overflow-hidden group">
                 <img
                   src={src}
-                  alt={`Portfolio ${i + 1}`}
+                  alt={i > 2 ? "Photographie de mariage par Vision Adéquate" : "Réalisation photo de Vision Adéquate"}
                   width={900}
                   height={900}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
@@ -333,7 +315,7 @@ export default function Home() {
           {/* Arrière-plan décoratif */}
           <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.03]">
             <div className="absolute top-10 left-10 text-[20vw] font-black leading-none">PRICING</div>
-            <div className="absolute bottom-10 right-10 text-[20vw] font-black leading-none">2026</div>
+            <div className="absolute bottom-10 right-10 text-[20vw] font-black leading-none">PHOTO</div>
           </div>
 
           <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
@@ -344,10 +326,10 @@ export default function Home() {
                   <span className="text-[10px] font-bold text-[#111] uppercase tracking-[0.3em]">Investissement</span>
                 </div>
                 <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-[0.95] mb-6 max-w-2xl">
-                  Grille tarifaire prestation photo et vidéo.
+                  Tarifs photo et vidéo.
                 </h2>
                 <p className="text-[#555] text-base md:text-lg font-medium leading-relaxed max-w-xl">
-                  Transparence absolue sur nos prestations. Conçue pour les productions d&apos;excellence, sans compromis sur la qualité.
+                  Séance photo dès 120 €, vidéo dès 150 €. Pour votre mariage, découvrez <Link href="/photographe-mariage-val-doise" className="underline">nos reportages et nos formules dans le Val-d’Oise</Link>.
                 </p>
               </div>
               <div className="flex flex-col gap-4 shrink-0 w-full sm:w-auto">
@@ -362,26 +344,6 @@ export default function Home() {
       </main>
 
       <Footer />
-      
-      <style jsx global>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-          animation: marquee 20s linear infinite;
-        }
-        .animate-marquee-slow {
-          animation: marquee 40s linear infinite;
-        }
-        .hide-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .hide-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
     </div>
   );
 }
