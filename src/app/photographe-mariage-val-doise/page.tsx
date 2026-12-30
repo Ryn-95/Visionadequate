@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -12,26 +13,17 @@ import {
   url,
 } from "@/lib/seo";
 
-/*
-  Page locale dédiée. Le SERP de « photographe mariage 95 » (110 rech./mois,
-  difficulté 7, CPC 3,25€) est occupé exclusivement par des pages de ce type
-  (/photographe-mariage-val-d-oise/) : une section sur la page d'accueil ne
-  suffit pas à se positionner. Couvre aussi « photographe val d'oise » (70),
-  « photographe mariage val d'oise » (30) et « photographe mariage cergy ».
-
-  Le contenu s'appuie uniquement sur des éléments réels : les cinq mariages
-  du portfolio, la grille tarifaire publiée et le parc matériel de l'agence.
-*/
-
-const TITLE = "Photographe de mariage en Val-d'Oise (95)";
+const TITLE = "Photographe mariage Val-d’Oise (95) dès 500 €";
 const DESCRIPTION =
-  "Photographe et vidéaste de mariage en Val-d'Oise : Sarcelles, Cergy, Argenteuil, Villiers-le-Bel et toute l'Île-de-France. Tarifs affichés dès 500€, matériel professionnel doublé. Basés à Garges-lès-Gonesse (95140).";
+  "Découvrez cinq mariages photographiés par notre équipe. Dans le Val-d’Oise, 4 h de reportage dès 500 € en photo et 700 € en vidéo. Vérifiez votre date.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/photographe-mariage-val-doise" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/assets/portfolio-web/mariage-ca/1.webp"] },
   openGraph: {
+    images: ["/assets/portfolio-web/mariage-ca/1.webp"],
     title: TITLE,
     description: DESCRIPTION,
     url: "/photographe-mariage-val-doise",
@@ -39,17 +31,14 @@ export const metadata: Metadata = {
   },
 };
 
-const PORTFOLIO = "/assets/RYN/Portfolio";
-
-/** Une image par mariage réellement photographié, pour montrer la variété. */
+// Utiliser les versions web des reportages, comme dans le portfolio.
 const SHOTS = [
-  { src: `${PORTFOLIO}/Mariage de C & A/Amir&Chaïma-013.jpg`, alt: "Mariage en Val-d'Oise photographié par Vision Adéquate — cérémonie" },
-  { src: `${PORTFOLIO}/Mariage de S & C/Sara&Chris-093.jpg`, alt: "Photographe de mariage en Île-de-France — portrait des mariés" },
-  { src: `${PORTFOLIO}/Mariage de A & M/B2.jpg`, alt: "Reportage de mariage en Val-d'Oise — moment de réception" },
-  { src: `${PORTFOLIO}/Mariage de B & D/C2.jpg`, alt: "Photographe mariage 95 — couple de mariés en extérieur" },
-  { src: `${PORTFOLIO}/Mariage de F & R/A2.jpg`, alt: "Vidéaste et photographe de mariage à Sarcelles et alentours" },
-  { src: `${PORTFOLIO}/Mariage de C & A/Amir&Chaïma-164.jpg`, alt: "Détails de mariage capturés en Val-d'Oise" },
-];
+  ["ca", 1, "C et A"], ["sc", 1, "S et C"], ["am", 1, "A et M"],
+  ["bd", 1, "B et D"], ["fr", 1, "F et R"], ["ca", 5, "C et A"],
+].map(([folder, index, couple]) => ({
+  src: `/assets/portfolio-web/mariage-${folder}/${index}.webp`,
+  alt: `Mariage de ${couple} photographié par Vision Adéquate – photo ${index}`,
+}));
 
 /** Grille réelle, reprise de /tarifs. */
 const FORMULES = [
@@ -112,19 +101,23 @@ export default function PhotographeMariageValDoise() {
               Photographe de mariage en Val-d&apos;Oise.
             </h1>
             <p className="text-base md:text-lg font-medium text-[#555] leading-relaxed max-w-2xl mb-10">
-              Nous photographions et filmons des mariages dans le 95 et partout
-              en Île-de-France. Basés à Garges-lès-Gonesse, nous intervenons à
-              Sarcelles, Cergy, Argenteuil, Villiers-le-Bel et à Paris. Les
-              tarifs sont affichés publiquement, sans devis préalable pour
-              connaître le prix.
+              Quatre heures pour la mairie et les photos de groupe à partir de 500 €.
+              Huit heures pour suivre aussi les préparatifs ou le cocktail à partir de 700 €.
+              Notre équipe est basée à Garges-lès-Gonesse et se déplace dans le Val-d’Oise et en Île-de-France.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4">
               <Link
-                href="/tarifs"
+                href="/tarifs#mariage"
                 className="group inline-flex items-center justify-center gap-3 bg-[#111] text-white px-8 py-5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333] transition-colors"
               >
                 Voir les tarifs mariage
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <Link
+                href="/tarifs#demande-devis"
+                className="inline-flex items-center justify-center border border-[#111] px-6 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#111] hover:text-white"
+              >
+                Vérifier ma date
               </Link>
               <Link
                 href="/portfolio"
@@ -140,21 +133,19 @@ export default function PhotographeMariageValDoise() {
         <section className="px-6 md:px-12 py-20 md:py-28 border-b border-[#111]">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-[0.95] mb-4">
-              Des mariages entiers, pas trois belles photos.
+              Cinq mariages en images.
             </h2>
             <p className="text-sm md:text-base font-medium text-[#555] leading-relaxed max-w-2xl mb-12">
-              Un portfolio se juge sur la régularité d&apos;une journée
-              complète, du préparatif à la soirée — pas sur une sélection
-              d&apos;images isolées. Voici un aperçu ; les reportages complets
-              sont sur la page portfolio.
+              Retrouvez chaque couple dans le portfolio pour comparer les cadrages,
+              les couleurs et les ambiances de chaque reportage.
             </p>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
               {SHOTS.map((shot) => (
                 <div key={shot.src} className="overflow-hidden bg-[#EBEBE6]">
-                  <img
+                  <Image unoptimized
                     src={encodeURI(shot.src)}
                     alt={shot.alt}
-                    loading="eager"
+                    loading="lazy" width={640} height={800}
                     decoding="async"
                     className="block w-full h-full object-cover aspect-[4/5] hover:scale-[1.03] transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                   />
@@ -174,7 +165,7 @@ export default function PhotographeMariageValDoise() {
         <section className="px-6 md:px-12 py-20 md:py-28 border-b border-[#111] bg-[#EBEBE6]">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-[0.95] mb-12">
-              Combien coûte un mariage&nbsp;?
+              Quel tarif pour votre reportage de mariage&nbsp;?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-[#111]">
               {FORMULES.map((f) => (
@@ -195,11 +186,28 @@ export default function PhotographeMariageValDoise() {
               Prise de vue par drone en supplément à 150€. La grille complète —
               sessions photo, vidéo, contenu UGC et services additionnels — est
               détaillée sur la{" "}
-              <Link href="/tarifs" className="text-[#111] font-bold border-b border-[#111] hover:opacity-60 transition-opacity">
+              <Link href="/tarifs#mariage" className="text-[#111] font-bold border-b border-[#111] hover:opacity-60 transition-opacity">
                 page tarifs
               </Link>
               .
             </p>
+          </div>
+        </section>
+
+        <section className="px-6 md:px-12 py-16 md:py-24 border-b border-[#111]">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-tight mb-10">De la mairie à la soirée</h2>
+            <div className="grid md:grid-cols-3 gap-8 text-base text-neutral-700 leading-relaxed">
+              <div><h3 className="font-bold text-black mb-2">4 h · Cérémonie civile</h3>
+                <p>Pour un mariage à la mairie de Sarcelles ou de Garges-lès-Gonesse, prévoyez un créneau pour les arrivées, la cérémonie, la sortie et les portraits de famille. Préparez une liste de groupes pour garder du temps à deux.</p>
+              </div>
+              <div><h3 className="font-bold text-black mb-2">8 h · Deux lieux</h3>
+                <p>Si la mairie et la salle de réception sont dans deux communes différentes, incluez le trajet dans votre planning. Selon l’heure du cocktail, choisissez de commencer aux préparatifs ou de prolonger les photos à la réception.</p>
+              </div>
+              <div><h3 className="font-bold text-black mb-2">12 h · Jusqu’à la piste</h3>
+                <p>Pour garder les discours et la première danse, partez de l’heure de ces moments pour déterminer le début du reportage. Indiquez la date, les adresses et les horaires clés dans votre demande.</p>
+              </div>
+            </div>
           </div>
         </section>
 

@@ -27,7 +27,6 @@ export default async function Image() {
           backgroundColor: "#F4F4F0",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoSrc} width={320} height={436} alt="Vision Adéquate" />
       </div>
     ),

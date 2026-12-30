@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { groupFor, groupPath } from "@/data/rentals";
 import { products } from "@/data/products";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -17,12 +18,12 @@ export function generateStaticParams() {
 /** Toute autre référence renvoie un 404 plutôt qu'une page dupliquée. */
 export const dynamicParams = false;
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
-}): Metadata {
-  const product = findProduct(params.id);
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const product = findProduct((await params).id);
   if (!product) return {};
 
   const { title, description, name } = productSeo(product);
@@ -50,15 +51,16 @@ export function generateMetadata({
   };
 }
 
-export default function ProductLayout({
+export default async function ProductLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const product = findProduct(params.id);
+  const product = findProduct((await params).id);
   if (!product) notFound();
+  const group = groupFor(product.category);
 
   return (
     <>
@@ -68,6 +70,7 @@ export default function ProductLayout({
           breadcrumbJsonLd([
             { name: "Accueil", path: "/" },
             { name: "Locations", path: "/catalogue" },
+            ...(group ? [{ name: group.label, path: groupPath(group) }] : []),
             {
               name: `${product.brand} ${product.model}`,
               path: `/catalogue/${product.id}`,

@@ -1,83 +1,87 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { products, type Product } from '@/data/products';
+import { recordEvent } from "@/lib/events";
 
-interface CartItem extends Product {
-  quantity: number;
-}
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { products, type Product } from "@/data/products";
 
-interface CartContextType {
+export type CartItem = Product & { quantity: number };
+type Dates = { start: string; end: string };
+type Cart = {
   items: CartItem[];
-  addItem: (product: Product) => void;
-  removeItem: (productId: string) => void;
+  loaded: boolean;
+  temporary: boolean;
+  dates: Dates;
+  setDates: (v: Dates) => void;
+  addItem: (p: Product) => void;
+  addSelection: (list: Product[]) => void;
+  changeQuantity: (id: string, delta: number) => void;
+  removeItem: (id: string) => void;
   clearCart: () => void;
-}
+};
 
-const CartContext = createContext<CartContextType | undefined>(undefined);
+const key = "vision_adequate_cart";
+const dateKey = "vision_adequate_dates";
+const CartContext = createContext<Cart | null>(null);
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-
+  const [dates, setDates] = useState<Dates>({ start: "", end: "" });
   const [loaded, setLoaded] = useState(false);
+  const [temporary, setTemporary] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
-    const savedCart = localStorage.getItem('vision_adequate_cart');
-    if (savedCart) {
+    const frame = requestAnimationFrame(() => {
       try {
-        const saved: CartItem[] = JSON.parse(savedCart);
-        setItems(saved.flatMap(({ id, quantity }) => {
-          const product = products.find(p => p.id === id);
-          return product && Number.isSafeInteger(quantity) && quantity > 0
-            ? [{ ...product, quantity }] : [];
-        }));
-      } catch (e) {
-        console.error('Failed to parse cart', e);
-      }
-    }
-    setLoaded(true);
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(saved)) {
+          setItems(products.flatMap(product => {
+            const quantity = saved.find(v => v?.id === product.id)?.quantity;
+            return Number.isSafeInteger(quantity) && quantity > 0 ? [{...product, quantity}] : [];
+          }));
+        }
+        const d = JSON.parse(sessionStorage.getItem(dateKey) || "null");
+        if (typeof d?.start === "string" && typeof d?.end === "string") setDates(d);
+      } catch { setTemporary(true); }
+      setLoaded(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Save to localStorage when items change
   useEffect(() => {
-    if (loaded) localStorage.setItem('vision_adequate_cart', JSON.stringify(items));
-  }, [items, loaded]);
+    if (!loaded || temporary) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(items.map(({id, quantity}) => ({id, quantity}))));
+      sessionStorage.setItem(dateKey, JSON.stringify(dates));
+    } catch {
+      const frame = requestAnimationFrame(() => setTemporary(true));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [items, dates, loaded, temporary]);
 
-  const addItem = (product: Product) => {
-    setItems(currentItems => {
-      const existing = currentItems.find(item => item.id === product.id);
-      if (existing) {
-        return currentItems.map(item => 
-          item.id === product.id 
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...currentItems, { ...product, quantity: 1 }];
+  function addSelection(list: Product[]) {
+    for (const product of products) {
+      if (list.some(p => p.id === product.id) && !items.some(i => i.id === product.id))
+        recordEvent({name:"add_to_quote", product});
+    }
+    setItems(current => {
+      const missing = products.filter(p => list.some(v => v.id === p.id) && !current.some(i => i.id === p.id));
+      return [...current, ...missing.map(p => ({ ...p, quantity: 1 }))];
     });
-  };
-
-  const removeItem = (productId: string) => {
-    setItems(currentItems => currentItems.filter(item => item.id !== productId));
-  };
-
-  const clearCart = () => {
-    setItems([]);
-  };
-
-
-  return (
-    <CartContext.Provider value={{ items, addItem, removeItem, clearCart }}>
-      {children}
-    </CartContext.Provider>
-  );
+  }
+  function changeQuantity(id: string, delta: number) {
+    setItems(current => current.map(item => item.id === id && item.quantity + delta > 0 &&
+      Number.isSafeInteger(item.quantity + delta) ? {...item, quantity: item.quantity + delta} : item));
+  }
+  return <CartContext.Provider value={{
+    items, loaded, temporary, dates, setDates, addSelection, addItem: p => addSelection([p]),
+    changeQuantity, removeItem: id => setItems(current => current.filter(i => i.id !== id)),
+    clearCart: () => { setItems([]); setDates({start: "", end: ""}); }
+  }}>{children}</CartContext.Provider>;
 }
 
 export function useCart() {
   const context = useContext(CartContext);
-  if (context === undefined) {
-    throw new Error('useCart must be used within a CartProvider');
-  }
+  if (!context) throw Error("CartProvider absent");
   return context;
 }

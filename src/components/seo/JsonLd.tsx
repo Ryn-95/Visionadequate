@@ -9,7 +9,7 @@ export function JsonLd({ data }: { data: Record<string, unknown>[] }) {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry).replace(/</g, "\\u003c") }}
         />
       ))}
     </>

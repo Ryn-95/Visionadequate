@@ -1,3 +1,5 @@
+import { logoPath } from "@/lib/assets";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin, Mail } from "lucide-react";
 
@@ -12,6 +14,8 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 
 const NAV = [
+  { label: "Budgets de tournage", href: "/preparer-tournage" },
+  { label: "Retrait et retour", href: "/#retrait" },
   { label: "Locations", href: "/catalogue" },
   { label: "Prestations", href: "/tarifs" },
   { label: "Portfolio", href: "/portfolio" },
@@ -20,7 +24,6 @@ const NAV = [
   { label: "Photographe mariage 95", href: "/photographe-mariage-val-doise" },
 ];
 
-const LOGO = "/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png";
 
 export function Footer() {
   return (
@@ -51,16 +54,16 @@ export function Footer() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
           {/* Brand */}
           <div className="md:col-span-5">
-            <img
-              src={LOGO}
+            <Image width={218} height={300} sizes="(max-width: 767px) 35px, 47px"
+              src={logoPath}
               alt="Vision Adéquate"
-              loading="eager"
+              loading="lazy"
               decoding="async"
               className="h-12 md:h-16 w-auto object-contain invert mb-7"
             />
             <p className="text-sm text-white/50 max-w-xs leading-relaxed">
-              Le juste équipement. La pleine vision. Location de matériel cinéma
-              &amp; vidéo, préparé et testé avec une rigueur chirurgicale.
+              Location de matériel photo et vidéo à Garges-lès-Gonesse (95).
+              Retrait sur rendez-vous et livraison sur devis en Île-de-France.
             </p>
           </div>
 
@@ -125,7 +128,7 @@ export function Footer() {
           <span>© 2026 Vision Adéquate. Tous droits réservés.</span>
           <div className="flex gap-8">
             <a
-              href="/assets/RYN/Contrat LOCATION + CGL/Contrat ADÉQUATE .pdf"
+              href="/documents/contrat-location.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors"
@@ -133,12 +136,12 @@ export function Footer() {
               Contrat de location
             </a>
             <a
-              href="/assets/RYN/Contrat LOCATION + CGL/CGL_Location_Audiovisuel_Clauses.pdf"
+              href="/documents/conditions-location.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors"
             >
-              CGV
+              Conditions de location
             </a>
           </div>
         </div>

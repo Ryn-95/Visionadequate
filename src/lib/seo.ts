@@ -1,3 +1,5 @@
+import { assetPath, logoPath } from "@/lib/assets";
+import { label, statusLabel } from "./rental";
 import { products, type Product } from "@/data/products";
 import { formatEuro } from "@/lib/pricing";
 
@@ -44,14 +46,12 @@ export const findProduct = (id: string) => products.find((p) => p.id === id);
  * l'intention de recherche réelle ("louer <modèle> <zone>").
  */
 export function productSeo(p: Product) {
-  const name = `${p.brand} ${p.model}`;
+  const name = label(p);
   const price = formatEuro(displayPrice(p));
   return {
     name,
-    title: `Location ${name} — ${price}€/jour en Val-d'Oise (95)`,
-    description: `Louez le ${name} (${p.subcategory}) chez Vision Adéquate à ${SITE_LOCALITY}. ${p.specs.join(
-      " · "
-    )}. ${price}€ par jour, matériel testé avant chaque départ. Devis immédiat, livraison en Île-de-France.`,
+    title: `Location ${name} – ${price} €/jour | Val-d’Oise (95)`,
+    description: `Location ${name} à ${price} €/jour à ${SITE_LOCALITY} (95), frais d’agence inclus. ${statusLabel(p)}. Devis en ligne, livraison sur demande en Île-de-France.`,
     price,
   };
 }
@@ -65,13 +65,13 @@ type JsonLd = Record<string, unknown>;
 export function localBusinessJsonLd(): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "PhotographyBusiness"],
+    "@type": "LocalBusiness",
     "@id": url("/#business"),
     name: SITE_NAME,
     url: SITE_URL,
     email: SITE_EMAIL,
     image: url("/opengraph-image"),
-    logo: url("/assets/RYN/LOGO NOIR ,BLANC, ROUGE/58959_VISION ADEQUATE_AK-01.png"),
+    logo: url(logoPath),
     description:
       "Location de matériel photo et vidéo professionnel et prestations photo, vidéo et mariage en Val-d'Oise et en Île-de-France.",
     address: {
@@ -83,7 +83,6 @@ export function localBusinessJsonLd(): JsonLd {
     },
     areaServed: AREAS_SERVED.map((name) => ({ "@type": "Place", name })),
     sameAs: [SITE_INSTAGRAM],
-    priceRange: "€€",
     knowsAbout: [
       "location de matériel vidéo",
       "location de caméra",
@@ -112,21 +111,20 @@ export function productJsonLd(p: Product): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": url("/catalogue/" + p.id + "#materiel"),
     name,
     description,
     sku: p.id,
     category: categoryLabel(p.category),
-    image: url(encodeURI(p.imageUrl)),
-    brand: { "@type": "Brand", name: p.brand },
+    image: (p.gallery ?? [p.imageUrl]).map(path => url(assetPath(path))),
+    brand: p.brand === "Générique" ? undefined : { "@type": "Brand", name: p.brand },
     offers: {
       "@type": "Offer",
+      name: "Location à la journée · " + name,
       url: url(`/catalogue/${p.id}`),
       price,
       priceCurrency: "EUR",
-      availability: p.available
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      businessFunction: "https://purl.org/goodrelations/v1#LeaseOut",
+      businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
       seller: { "@id": url("/#business") },
       priceSpecification: {
         "@type": "UnitPriceSpecification",
@@ -159,17 +157,17 @@ export function breadcrumbJsonLd(
 }
 
 /** Catalogue complet, exposé en liste pour aider Google à découvrir les fiches. */
-export function catalogueJsonLd(): JsonLd {
+export function catalogueJsonLd(items = products, name = "Catalogue de location — matériel photo et vidéo"): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Catalogue de location — matériel photo et vidéo",
-    numberOfItems: products.length,
-    itemListElement: products.map((p, i) => ({
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: url(`/catalogue/${p.id}`),
-      name: `${p.brand} ${p.model}`,
+      name: label(p),
     })),
   };
 }
@@ -187,9 +185,7 @@ const SERVICES = [
 /**
  * FAQ tarifaire affichée sur /tarifs.
  *
- * Cible la grappe de questions « combien coûte un photographe de mariage »
- * (~450 recherches/mois cumulées en France, difficulté 0 à 10). Les montants
- * reprennent la grille publiée sur la même page — toute modification de prix
+ * Les montants reprennent la grille publiée sur la même page — toute modification de prix
  * doit être répercutée ici.
  *
  * Source unique : consommée à la fois par l'affichage et par le JSON-LD, pour
@@ -210,7 +206,7 @@ export const PRICING_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Comment choisir son photographe de mariage ?",
-    a: "Regardez un reportage complet et pas seulement les meilleures images d'un portfolio : c'est la régularité sur toute une journée qui compte. Vérifiez que le style correspond au vôtre, que le tarif est clair et écrit, et que le matériel est professionnel et doublé en cas de panne. Notre portfolio présente des mariages entiers, du préparatif à la soirée.",
+    a: "Regardez un reportage complet et pas seulement les meilleures images d'un portfolio : c'est la régularité sur toute une journée qui compte. Vérifiez que le style correspond au vôtre, que le tarif est clair et écrit, et que le matériel est professionnel et doublé en cas de panne. Notre portfolio rassemble une sélection de cinq reportages de mariage.",
   },
   {
     q: "Proposez-vous des prises de vue par drone ?",

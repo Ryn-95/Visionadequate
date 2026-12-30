@@ -3,14 +3,17 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Demande de devis — Location de matériel et prestations",
+  title: "Devis de location de matériel photo et vidéo",
   description:
-    "Obtenez un devis gratuit pour la location de matériel photo et vidéo ou une prestation mariage en Val-d'Oise (95) et Île-de-France. Devis PDF généré immédiatement.",
+    "Choisissez le matériel et vos dates pour calculer le tarif de location. Téléchargez le devis PDF ou préparez votre demande de disponibilité dans le Val-d’Oise.",
+  robots: { index: false, follow: true },
   alternates: { canonical: "/devis" },
+  twitter: { card: "summary_large_image", title: "Devis de location de matériel photo et vidéo", description: "Choisissez le matériel et vos dates pour calculer le tarif de location. Téléchargez le devis PDF ou préparez votre demande de disponibilité dans le Val-d’Oise.", images: ["/assets/materielsdetails/1-sony-a7iv/1-sony-a7iv-.webp"] },
   openGraph: {
-    title: "Demande de devis — Location de matériel et prestations",
+    images: ["/assets/materielsdetails/1-sony-a7iv/1-sony-a7iv-.webp"],
+    title: "Devis de location de matériel photo et vidéo",
     description:
-      "Devis gratuit et immédiat pour la location de matériel photo/vidéo ou une prestation en Val-d'Oise et Île-de-France.",
+      "Calculez le tarif de votre sélection de matériel photo et vidéo dans le Val-d’Oise et préparez votre demande de disponibilité.",
     url: "/devis",
     type: "website",
   },
@@ -31,13 +34,6 @@ export default function DevisLayout({
           ]),
         ]}
       />
-      {/*
-        Le contenu de la page est rendu côté client (panier en localStorage) :
-        ce H1 serveur garantit que Google voit un intitulé pour cette URL.
-      */}
-      <h1 className="sr-only">
-        Demande de devis — location de matériel et prestations photo/vidéo
-      </h1>
       {children}
     </>
   );
