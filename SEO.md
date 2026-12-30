@@ -1,180 +1,59 @@
-# SEO — Vision Adéquate
+# Location et prestations sur Vision Adéquate
 
-Ce document décrit ce qui a été mis en place, les mots-clés visés, et les
-étapes à faire manuellement pour lancer l'indexation Google.
+## Sources et édition
 
----
+L’application utilise l’App Router de Next.js 16.5.3 et npm. Utiliser Node 24 et le verrou du dépôt. Lire la documentation embarquée dans node_modules/next/dist/docs avant de changer une API.
 
-## 1. Ce qui a été fait dans le code
+- Le parc de 38 références vient de `src/data/products.ts`. Un seul enregistrement par identifiant stable. Le nom, les variantes de recherche, le tarif **par jour frais inclus**, la part de frais, le statut, les images, la monture et le contenu établi alimentent les pages et le devis. Les notices documentent les caractéristiques. Elles ne prouvent aucun contenu de valise.
+- Dans `src/lib/rental.ts`, les états explicites priment sur la disponibilité générique. Un statut temporaire exige available=false. La fiche reste ouverte aux demandes pour une autre date. Une version incertaine reçoit check et ne sert pas au calcul des minima. Un statut favorable signifie que les dates restent à confirmer. Aucune synchronisation de stock.
+- Les exemples sont calculés dans rental.ts et `src/lib/pricing.ts`. Deux dates incluses, journée civile en UTC pour le calcul, un jour sans dates, erreur si date isolée ou fin antérieure. Le tarif et les frais sont multipliés par les quantités et la durée. Ne jamais rajouter les frais au total. Valider fiscalité, dépôt, assurances, livraison et conditions de week-end sur devis. Voir les documents publics dans `public/documents` et leurs redirections dans next.config.mjs.
+- `src/context/CartContext.tsx` récupère les identifiants et quantités des anciens paniers et réapplique les données du catalogue. Les dates et filtres restent dans l’onglet. Sans stockage, conserver le même onglet et éviter de recharger. Les messages et le PDF sont préparés sur le terminal.
+- `src/lib/seo.ts` regroupe l’identité et les données structurées. La location utilise Product, Offer, la valeur GoodRelations LeaseOut et un UnitPriceSpecification pour un DAY. Aucun stock déduit ni promesse de résultat enrichi. La grille de prestations et sa FAQ restent indépendantes du matériel.
 
-| Élément | Avant | Après |
-|---|---|---|
-| Titres de page | 1 seul titre pour tout le site | 24 titres uniques |
-| Fiches produits indexables | 0 | 19, prérendues au build |
-| Description | 1 seule, générique | 1 par page, rédigée par intention |
-| URL canonique | absente | sur chaque page |
-| `sitemap.xml` | absent | généré, 24 URLs |
-| `robots.txt` | absent | généré, pointe vers le sitemap |
-| Données structurées | aucune | établissement, produits, prestations, fil d'Ariane |
-| H1 | manquant sur 2 pages | présent sur toutes |
+### Ajouter une référence
 
-**Aucun changement visuel.** Les métadonnées sont ajoutées par des layouts
-serveur qui enveloppent les pages existantes sans les modifier.
+1. Vérifier l’exemplaire, sa monture, son état, les tarifs et les photos autorisées. Renseigner une entrée de products avec id égal au slug, une catégorie existante, la sous-famille et les chemins publics exacts, casse incluse. Réserver included aux pièces confirmées. Ne jamais renommer une URL pour une correction de libellé.
+2. Ajouter un conseil et des alternatives dans `src/data/productAdvice.ts`. Vérifier les montures, le recul, les consommables et les limites. Vérifier aussi les sélections de famille dans `src/data/rentals.ts` et les scénarios de rental.ts. Les variantes incertaines restent hors recommandations automatiques.
+3. Vérifier la fiche dans la liste, la famille, le sitemap et le devis, y compris prix, image principale, miniatures, URL sociale, estimation multi-jours et PDF. Une disparition définitive exige de revoir les paniers, les références croisées et les anciennes URL. Redirection uniquement vers un véritable équivalent.
 
-### Fichiers ajoutés
+### Ajouter une famille
 
-- `src/lib/seo.ts` — constantes du site et générateurs de données structurées
-- `src/components/seo/JsonLd.tsx` — injection du JSON-LD
-- `src/app/sitemap.ts`, `src/app/robots.ts`
-- `src/app/{catalogue,tarifs,portfolio,devis}/layout.tsx` — métadonnées par page
-- `src/app/catalogue/[id]/layout.tsx` — métadonnées et JSON-LD par produit
+Vérifier une intention différente, plusieurs références adaptées et une aide au choix propre. Sinon enrichir le sélecteur ou la section existante. Ajouter la clé au type de catégorie, au libellé SEO et aux filtres puis créer son groupe et sa sélection dans rentals.ts. Contrôler les cartes et liens dans RentalLinks, la route dynamique, son HTML initial et le sitemap. Les sept familles actuelles couvrent boîtiers et caméras, objectifs, son, lumière, stabilisation, drones et accessoires. Aucun découpage par commune ou combinaison de filtres.
 
----
+## Exploration
 
-## 2. Stratégie de mots-clés
+Le sitemap contient 51 URL sur https://www.visionadequate.fr avec l’accueil, le catalogue, les sept familles, les 38 fiches, le préparateur, les tarifs, le portfolio et le mariage. Les exemples de budget et les conditions sont accessibles en HTML initial. Les fragments #interview, #nuit, #mouvement, #selection, #choix et #retrait ciblent des sections. Pas de date de modification artificielle.
 
-> Le connecteur Semrush n'était pas disponible dans cette session. Les cibles
-> ci-dessous viennent de l'analyse des concurrents réellement positionnés en
-> première page et des intentions de recherche observées. À affiner avec les
-> volumes exacts une fois Semrush ou la Search Console connectée.
+Le devis personnel reste accessible et explorable avec noindex, follow, hors sitemap. Les PDF sont des documents annexes. Recherche, marque, monture, prix, tri, vue, dates et panier n’engendrent pas de liens à paramètres. Les paramètres externes tels que les UTM n’altèrent pas le contenu canonique. Les combinaisons sans résultat proposent une réinitialisation. Une route produit inconnue doit rendre 404. La protection de préversion relève de Vercel. Ne jamais soumettre ce domaine ou propager son en-tête noindex à la production.
 
-### Niveau 1 — gagnable rapidement (1 à 3 mois)
+## Recette reproductible
 
-Requêtes précises, peu concurrentielles, à forte intention d'achat. C'est là
-que les 19 fiches produits vont travailler.
+Dans un premier terminal à la racine du dépôt, lancer les commandes suivantes.
 
-- `location sony fx3`, `louer sony fx3`, `location sony a7iv`, `location a7s iii`
-- `location dji mini 4 pro`, `location dji rs3`, `location osmo pocket 3`
-- `location objectif sony 24-70 gm`, `location dji mic 2`
-- `location matériel vidéo val d'oise`, `location caméra 95`
-- `location matériel photo garges-lès-gonesse`
-
-Chaque fiche cible déjà sa requête : le titre est
-`Location <Marque Modèle> — <prix>€/jour en Val-d'Oise (95)`.
-
-### Niveau 2 — gagnable à moyen terme (3 à 6 mois), forte valeur
-
-Le mariage rapporte beaucoup plus par client que la location. La concurrence
-locale est réelle mais atteignable.
-
-- `photographe mariage val d'oise`, `vidéaste mariage 95`
-- `photographe mariage sarcelles`, `photographe mariage garges-lès-gonesse`
-- `tarif photographe mariage val d'oise`
-- `photographe et vidéaste mariage île-de-france`
-
-La page `/tarifs` cible ces requêtes et publie les prix — un avantage réel,
-la plupart des concurrents ne les affichent pas.
-
-### Niveau 3 — jeu long (6 à 12 mois et plus)
-
-- `location matériel vidéo paris`, `location caméra paris`
-
-Ces requêtes sont tenues par Kashoot Loc, Proframe, Visual Impact et
-Lightyshare, qui ont des années d'ancienneté et beaucoup de liens entrants.
-Le travail technique seul ne suffira pas : il faudra des backlinks et du
-contenu. Viser d'abord les niveaux 1 et 2, qui convertissent mieux.
-
----
-
-## 3. Lancer l'indexation Google — à faire manuellement
-
-Ces étapes demandent l'accès à tes comptes, je ne peux pas les faire à ta place.
-
-### Étape 1 — Google Search Console
-
-1. Aller sur https://search.google.com/search-console
-2. Ajouter une propriété de type **Domaine** : `visionadequate.fr`
-   (couvre `www` et non-`www` d'un coup)
-3. Valider par enregistrement DNS chez ton registrar (Google fournit la ligne TXT)
-
-**Alternative** si le DNS est compliqué : choisir « Préfixe d'URL »
-`https://www.visionadequate.fr`, prendre la méthode « balise HTML », puis
-ajouter le code dans Vercel comme variable d'environnement :
-
-```bash
-vercel env add NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+```sh
+npm ci
+npm run inventory
+npm run lint
+npm run build
+npx tsc --noEmit
+npm start -- --hostname 127.0.0.1 --port 3197
 ```
 
-Le code est déjà câblé dans `src/app/layout.tsx` — il suffit de redéployer.
+Dans un second terminal, installer Chromium pour Playwright si besoin ou définir CHROMIUM vers son exécutable. BASE_URL permet de changer le port local. EVIDENCE est un dossier privé facultatif hors dépôt pour les PDF fictifs et captures.
 
-### Étape 2 — Soumettre le sitemap
+```sh
+npx playwright install chromium
+npm run check
+npm run pilot
+npm run browser
+```
 
-Dans Search Console → **Sitemaps** → saisir `sitemap.xml` → Envoyer.
+Le prébuild valide les références et les images. La commande check contrôle aussi les erreurs provoquées sur des copies des données, les montants dérivés, le HTML, le graphe, les ancres et les PDF. Pilot vérifie les trois parcours Sony. Browser ajoute les formats d’écran, les cas limites et les événements. Aucun message à envoyer. Examiner les PDF générés, les montures et les fiches à vérifier avant livraison.
 
-Vérifier d'abord qu'il répond bien :
-https://www.visionadequate.fr/sitemap.xml
+La mesure de test dans `src/lib/events.ts` fonctionne seulement sur localhost ou 127.0.0.1 avec le marqueur de session va:test égal à 1. Elle émet va:measure en mémoire et ne transmet rien. Une vue par référence et un début de devis par session. Un clic de contact ou un PDF ne confirme ni réception ni réservation. Ne connecter un outil ou un traitement de données qu’après accord.
 
-### Étape 3 — Demander l'indexation des pages prioritaires
+## Références techniques
 
-Search Console → **Inspection de l'URL** → coller l'URL → « Demander une
-indexation ». À faire pour, dans l'ordre :
-
-1. `https://www.visionadequate.fr/`
-2. `https://www.visionadequate.fr/catalogue`
-3. `https://www.visionadequate.fr/tarifs`
-4. `https://www.visionadequate.fr/portfolio`
-5. Les 3 ou 4 fiches produits les plus recherchées (FX3, A7IV, Mini 4 Pro)
-
-Le reste sera découvert via le sitemap. Compter 3 à 14 jours.
-
-### Étape 4 — Google Business Profile (le plus rentable en local)
-
-C'est **l'action au meilleur rapport effort/résultat** pour du référencement
-local. Sans fiche, tu n'apparais pas dans le encart carte de Google.
-
-1. https://www.google.com/business → créer la fiche « Vision Adéquate »
-2. Catégorie principale : *Service de location de matériel audiovisuel*
-   Catégories secondaires : *Photographe*, *Photographe de mariage*
-3. Zone desservie : Garges-lès-Gonesse, Sarcelles, Villiers-le-Bel,
-   Val-d'Oise, Île-de-France
-4. Ajouter le site, des photos du matériel et du portfolio
-5. **Demander des avis à tes anciens clients mariage** — c'est le premier
-   facteur de classement local
-
-### Étape 5 — Bing (rapide, souvent négligé)
-
-https://www.bing.com/webmasters — importer directement depuis Search Console,
-puis soumettre le même sitemap.
-
----
-
-## 4. Ce qui limite encore le référencement
-
-Points identifiés pendant l'audit, à traiter quand tu veux :
-
-1. **Pas de numéro de téléphone sur le site.** Le nom, l'adresse et le
-   téléphone (NAP) doivent être identiques sur le site et sur Google Business
-   Profile — c'est un signal local fort. Les données structurées sont prêtes à
-   l'accueillir dans `src/lib/seo.ts`.
-
-2. **Pas d'adresse de rue publiée.** Seule la commune est déclarée. Si tu as
-   une adresse professionnelle, l'ajouter renforce le SEO local.
-
-3. **Le H1 de la page d'accueil est « La Norme Absolue ».** Beau, mais il ne
-   contient aucun mot-clé. Le titre de l'onglet et les descriptions
-   compensent. Le changer serait un gain, mais c'est une décision éditoriale
-   qui t'appartient — je n'y ai pas touché.
-
-4. **La page `/devis` se rend entièrement côté client.** Google voit une page
-   vide avant l'exécution du JavaScript. Peu grave pour une page de
-   formulaire, mais à savoir.
-
-5. **Aucun backlink.** C'est le vrai frein pour les requêtes concurrentielles.
-   Pistes concrètes : annuaires mariage (Mariages.net, Zankyou), profils
-   Lightyshare/Gearbooker pointant vers le site, partenariats avec des
-   salles de réception du 95.
-
----
-
-## 5. Suivi
-
-Après 2 à 4 semaines, dans Search Console → **Performances** :
-
-- Quelles requêtes rapportent des impressions ?
-- Quelles pages sont en position 5 à 15 ? Ce sont elles qu'il faut pousser
-  en priorité, un petit gain les fait basculer en première page.
-
-Vérifier aussi **Indexation → Pages** que les 24 URLs sont bien indexées.
-
-Pour valider les données structurées :
-https://search.google.com/test/rich-results
+- [Liens explorables](https://developers.google.com/search/docs/crawling-indexing/links-crawlable?hl=fr) et [filtres](https://developers.google.com/search/docs/crawling-indexing/crawling-managing-faceted-navigation?hl=fr)
+- [BusinessFunction](https://schema.org/BusinessFunction), [Unité tarifaire](https://schema.org/UnitPriceSpecification) et [règles Google pour les produits](https://developers.google.com/search/docs/appearance/structured-data/product?hl=fr)
+- [Plan de site](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=fr) et [fonctionnalités IA](https://developers.google.com/search/docs/appearance/ai-features?hl=fr)
