@@ -18,11 +18,13 @@ L’application utilise l’App Router de Next.js 16.5.3 et npm. Utiliser Node 2
 
 ### Ajouter une famille
 
-Vérifier une intention différente, plusieurs références adaptées et une aide au choix propre. Sinon enrichir le sélecteur ou la section existante. Ajouter la clé au type de catégorie, au libellé SEO et aux filtres puis créer son groupe et sa sélection dans rentals.ts. Contrôler les cartes et liens dans RentalLinks, la route dynamique, son HTML initial et le sitemap. Les sept familles actuelles couvrent boîtiers et caméras, objectifs, son, lumière, stabilisation, drones et accessoires. Aucun découpage par commune ou combinaison de filtres.
+Vérifier une intention différente, plusieurs références adaptées et une aide au choix propre. Sinon enrichir le sélecteur ou la section existante. Ajouter la clé au type de catégorie, au libellé SEO et aux filtres puis créer son groupe et sa sélection dans rentals.ts. Renseigner inlineLabel pour la phrase de l’agence. Contrôler les cartes et liens dans RentalLinks, la route dynamique, son HTML initial et le sitemap. Les sept familles actuelles couvrent boîtiers et caméras, objectifs, son, lumière, stabilisation, drones et accessoires. Aucun découpage par commune ou combinaison de filtres.
 
 ## Exploration
 
 Le sitemap contient 51 URL sur https://www.visionadequate.fr avec l’accueil, le catalogue, les sept familles, les 38 fiches, le préparateur, les tarifs, le portfolio et le mariage. Les exemples de budget et les conditions sont accessibles en HTML initial. Les fragments #interview, #nuit, #mouvement, #selection, #choix et #retrait ciblent des sections. Pas de date de modification artificielle.
+
+L’accueil présente un accès principal au catalogue. Dans « L’Agence », les sept liens de catégories sont visibles dans le paragraphe dès le HTML initial. Sous la sélection technique, « Exemple de budget matériel » ouvre le détail du matériel et des prix. « Interview à deux » mène directement au comparateur. Dans le catalogue, les mêmes guides sont accessibles par « Guides ». Les volets HTML fonctionnent au clavier et sans JavaScript. La navigation vers /#retrait ouvre les conditions, y compris depuis une autre page. Les tests check et browser couvrent les destinations et l’ouverture de ces volets.
 
 Le devis personnel reste accessible et explorable avec noindex, follow, hors sitemap. Les PDF sont des documents annexes. Recherche, marque, monture, prix, tri, vue, dates et panier n’engendrent pas de liens à paramètres. Les paramètres externes tels que les UTM n’altèrent pas le contenu canonique. Les combinaisons sans résultat proposent une réinitialisation. Une route produit inconnue doit rendre 404. La protection de préversion relève de Vercel. Ne jamais soumettre ce domaine ou propager son en-tête noindex à la production.
 

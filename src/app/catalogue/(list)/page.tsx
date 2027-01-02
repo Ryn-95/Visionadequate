@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Plus, Search } from "lucide-react";
 import { availableForExample, matchesQuery, logistics } from "@/lib/rental";
 import { useState, useMemo, useEffect } from "react";
 import { RentalLinks } from "@/components/catalogue/RentalLinks";
@@ -85,12 +86,30 @@ export default function Catalogue() {
       <Header variant="default" />
 
       <main className="pt-[72px] md:pt-[96px]">
-        <div className="px-6 md:px-12 py-7 border-b border-[#111]">
-          <h1 className="font-black uppercase tracking-tight leading-tight text-2xl md:text-4xl">Location de matériel photo et vidéo</h1>
-          <p className="text-sm text-neutral-700 mt-2 mb-5">Comparez les tarifs à la journée. {logistics.pickup} <Link href="/preparer-tournage" className="underline">Comparer les budgets</Link></p>
-          <RentalLinks />
-          <input type="search" aria-label="Rechercher un modèle" placeholder="Modèle, marque, focale…" value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)} className="md:hidden w-full border border-black bg-white p-3 mt-4" />
+        <div className="px-6 md:px-12 py-5 border-b border-[#111]">
+          <div className="relative">
+            <h1 className="pr-24 sm:pr-44 font-black uppercase tracking-tight text-lg leading-tight sm:text-xl lg:text-3xl">
+              Location de matériel photo et vidéo
+            </h1>
+            <details className="group">
+              <summary className="absolute right-0 -top-0.5 sm:-top-2 lg:-top-1 flex min-h-11 items-center gap-2 text-sm font-semibold cursor-pointer list-none hover:text-neutral-600 [&::-webkit-details-marker]:hidden">
+                <span>Guides<span className="hidden sm:inline"> de location</span></span>
+                <Plus aria-hidden="true" size={18} strokeWidth={1.5} className="group-open:rotate-45 motion-safe:transition-transform" />
+              </summary>
+              <div className="grid lg:grid-cols-[2fr_1fr] gap-6 lg:gap-16 mt-5 border-t border-black/25 pt-4 text-sm text-[#444]">
+                <RentalLinks />
+                <div className="leading-relaxed lg:pt-3">
+                  <p>{logistics.pickup}</p>
+                  <Link href="/preparer-tournage" className="inline-block py-3 underline underline-offset-4 font-semibold text-[#111]">Comparer les budgets de tournage</Link>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div className="flex items-center gap-3 mt-4 border-b border-black/40 md:hidden">
+            <Search aria-hidden="true" size={17} strokeWidth={1.5} />
+            <input type="search" aria-label="Rechercher un modèle" placeholder="Modèle, marque, focale…" value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)} className="w-full min-w-0 bg-transparent py-2.5 placeholder:text-neutral-600" />
+          </div>
         </div>
         <div className="flex flex-col md:flex-row min-h-screen">
         {/* MOBILE FILTER TOGGLE */}

@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { groups } from "../src/data/rentals";
 import { products } from "../src/data/products";
 import { statusLabel, label, budget, bodies, interview, resolve } from "../src/lib/rental";
 import { formatEuro } from "../src/lib/pricing";
@@ -39,6 +40,45 @@ async function run() {
           await expect(menu).toBeFocused();
           await expect(p.locator("#menu-mobile")).toBeHidden();
         }
+        if (path === "/") {
+          const hero = p.locator("main > section").first();
+          await expect(hero.locator("a")).toHaveCount(1);
+          await expect(hero.locator("a")).toHaveAttribute("href", "/catalogue");
+          await expect(hero.locator("a")).toBeInViewport();
+          await expect(hero.locator("img")).toBeInViewport({ ratio: 0.9 });
+          await expect(p.getByRole("link", { name: /Interview à deux/ })).toHaveAttribute("href", "/preparer-tournage#interview");
+          await expect(hero.locator("h1")).toHaveText("Location de matériel photo et vidéo à Garges-lès-Gonesse (Val-d’Oise, 95)");
+          const links = p.locator('main a[href^="/location/"]');
+          await expect(links).toHaveCount(groups.length);
+          for (const link of await links.all()) await expect(link).toBeVisible();
+          const budgetPanel = p.locator("main details").filter({ hasText: "Exemple de budget matériel" });
+          const toggle = budgetPanel.locator("summary");
+          const kit = budgetPanel.locator("a");
+          await expect(kit).toHaveCount(3);
+          await expect(kit.first()).toBeHidden();
+          await toggle.press("Enter");
+          await expect(kit.first()).toBeVisible();
+          await p.keyboard.press("Tab");
+          await expect(kit.first()).toBeFocused();
+          await toggle.press("Space");
+          await expect(kit.first()).toBeHidden();
+          await expect(p.locator("#retrait")).toBeHidden();
+          await p.locator('footer a[href="#retrait"]').click();
+          await expect(p.locator("#retrait")).toBeInViewport();
+          await expect(p.locator("#retrait a[href$='.pdf']")).toHaveCount(2);
+        }
+        if (path === "/catalogue") {
+          const nav = p.locator('nav[aria-label="Location par catégorie"]');
+          await expect(nav.locator("a")).toHaveCount(groups.length);
+          await expect(nav).toBeHidden();
+          const guides = p.locator("main details").filter({ has: nav }).locator("summary");
+          await guides.press("Enter");
+          await expect(nav).toBeVisible();
+          await p.keyboard.press("Tab");
+          await expect(nav.locator("a").first()).toBeFocused();
+          await guides.press("Space");
+          await expect(nav).toBeHidden();
+        }
         if(path==="/devis") await expect(p.getByText("Étape suivante")).toBeDisabled();
         if(path==="/preparer-tournage") {
           await expect(p.locator("tbody tr")).toHaveCount(3);
@@ -67,6 +107,9 @@ async function run() {
       await p.close();
     }
     const p=await create(390);
+    await p.goto("/preparer-tournage");
+    await p.locator('main a[href="/#retrait"]').click();
+    await expect(p.locator("#retrait")).toBeInViewport();
     await p.exposeFunction("observeEvent",(s:string)=>observed.push(s));
     await p.addInitScript(()=>{
       sessionStorage.setItem("va:test","1");

@@ -25,7 +25,7 @@ const NAV = [
 ];
 
 
-export function Footer() {
+export function Footer({ home = false }: { home?: boolean }) {
   return (
     <footer className="bg-[#0A0A0A] text-[#F4F4F0]">
       {/* CTA */}
@@ -73,17 +73,22 @@ export function Footer() {
               Navigation
             </div>
             <ul className="flex flex-col gap-4 text-sm text-white/70">
-              {NAV.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="group inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                  >
-                    {item.label}
-                    <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
-                  </Link>
-                </li>
-              ))}
+              {NAV.map((item) => {
+                // Sur l’accueil, le navigateur peut ouvrir le volet ciblé sans recharger la page.
+                const localAnchor = home && item.href.startsWith("/#");
+                const NavLink = localAnchor ? "a" : Link;
+                return (
+                  <li key={item.href}>
+                    <NavLink
+                      href={localAnchor ? item.href.slice(1) : item.href}
+                      className="group inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                    >
+                      {item.label}
+                      <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                    </NavLink>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
