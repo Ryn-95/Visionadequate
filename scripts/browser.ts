@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { groups } from "../src/data/rentals";
 import { products } from "../src/data/products";
 import { statusLabel, label, budget, bodies, interview, resolve } from "../src/lib/rental";
 import { formatEuro } from "../src/lib/pricing";
@@ -46,14 +47,29 @@ async function run() {
           await expect(hero.locator("a")).toBeInViewport();
           await expect(hero.locator("img")).toBeInViewport({ ratio: 0.9 });
           await expect(p.getByRole("link", { name: /Interview à deux/ })).toHaveAttribute("href", "/preparer-tournage#interview");
+          await expect(hero.locator("h1")).toHaveText("Location de matériel photo et vidéo à Garges-lès-Gonesse (Val-d’Oise, 95)");
+          const links = p.locator('main a[href^="/location/"]');
+          await expect(links).toHaveCount(groups.length);
+          for (const link of await links.all()) await expect(link).toBeVisible();
+          const budgetPanel = p.locator("main details").filter({ hasText: "Exemple de budget matériel" });
+          const toggle = budgetPanel.locator("summary");
+          const kit = budgetPanel.locator("a");
+          await expect(kit).toHaveCount(3);
+          await expect(kit.first()).toBeHidden();
+          await toggle.press("Enter");
+          await expect(kit.first()).toBeVisible();
+          await p.keyboard.press("Tab");
+          await expect(kit.first()).toBeFocused();
+          await toggle.press("Space");
+          await expect(kit.first()).toBeHidden();
           await expect(p.locator("#retrait")).toBeHidden();
           await p.locator('footer a[href="#retrait"]').click();
           await expect(p.locator("#retrait")).toBeInViewport();
           await expect(p.locator("#retrait a[href$='.pdf']")).toHaveCount(2);
         }
-        if (path === "/" || path === "/catalogue") {
+        if (path === "/catalogue") {
           const nav = p.locator('nav[aria-label="Location par catégorie"]');
-          await expect(nav.locator("a")).toHaveCount(7);
+          await expect(nav.locator("a")).toHaveCount(groups.length);
           await expect(nav).toBeHidden();
           const guides = p.locator("main details").filter({ has: nav }).locator("summary");
           await guides.press("Enter");

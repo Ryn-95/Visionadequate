@@ -4,7 +4,8 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, HeadphonesIcon, Box } from "luc
 import Link from "next/link";
 import Image from "next/image";
 import { RentalDetails } from "@/components/catalogue/RentalDetails";
-import { RentalLinks } from "@/components/catalogue/RentalLinks";
+import { groupPath, groups } from "@/data/rentals";
+import { Fragment } from "react";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { formatEuro } from "@/lib/pricing";
@@ -22,8 +23,9 @@ export default function Home() {
               La norme <br />absolue.
             </p>
             <div className="mt-7 md:mt-10 flex flex-col items-start gap-6 xl:flex-row-reverse xl:justify-end xl:items-center xl:gap-8">
-              <h1 className="text-sm font-medium leading-relaxed text-[#555] max-w-xs">
-                Location de matériel photo et vidéo<br /> à <span className="whitespace-nowrap">Garges-lès-Gonesse (95).</span>
+              <h1 className="max-w-xs xl:max-w-none text-[clamp(18px,1.4vw,22px)] [@media(max-width:360px)]:text-base font-[720] tracking-[-0.04em] leading-[1.26]">
+                Location de matériel photo et vidéo{" "}
+                <span className="block text-[#555] text-sm tracking-normal font-medium leading-[1.78]">à Garges-lès-Gonesse (Val-d’Oise, 95)</span>
               </h1>
               <Link href="/catalogue" className="group inline-flex items-center gap-3 bg-[#111] text-white px-7 py-4 md:px-8 md:py-5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333] transition-colors">
                 Accéder au catalogue <ArrowRight aria-hidden="true" size={16} className="motion-safe:group-hover:translate-x-1 transition-transform" />
@@ -53,7 +55,7 @@ export default function Home() {
         </section>
 
         {/* NOUVELLE SECTION: L'AGENCE / MANIFESTO */}
-        <section className="px-6 md:px-12 py-32 bg-[#F4F4F0] text-[#111] border-b border-[#111]">
+        <section className="px-6 md:px-12 py-[clamp(64px,7vw,114px)] bg-[#F4F4F0] text-[#111] border-b border-[#111]">
           <div className="flex flex-col md:flex-row gap-16 md:gap-32 items-center max-w-7xl mx-auto">
             <div className="w-full md:w-1/2 flex flex-col justify-center">
               <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.85] mb-8">
@@ -62,12 +64,20 @@ export default function Home() {
               <div className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em] mb-12 flex items-center gap-4">
                 <span className="w-8 h-[1px] bg-[#888]"></span> Manifeste
               </div>
-              <div className="space-y-8 text-sm md:text-base font-medium text-[#555] leading-relaxed">
+              <div className="space-y-8 text-[clamp(16px,1.24vw,20px)] font-[450] leading-[1.78] text-[#393939] [&_a]:text-[#171717] [&_a]:underline [&_a]:decoration-[#999] [&_a]:underline-offset-[0.2em] [&_a]:decoration-1 [&_a:hover]:decoration-black [&_a:focus-visible]:decoration-black">
                 <p className="text-xl md:text-2xl font-bold text-[#111] leading-tight">
                   Besoin de matériel ou d’une équipe pour votre tournage ?
                 </p>
                 <p>
-                  Louez vos caméras Sony, objectifs, drones DJI et éclairages à la journée. Pour nous confier la prise de vue, découvrez nos <Link href="/tarifs" className="underline underline-offset-4">prestations photo et vidéo</Link>.
+                  Louez à la journée nos {groups.map((group, i) => (
+                    <Fragment key={group.key}>
+                      {i > 0 && (i === groups.length - 1 ? " et " : ", ")}
+                      <Link href={groupPath(group)} prefetch={false}>{group.inlineLabel}</Link>
+                    </Fragment>
+                  ))}.
+                </p>
+                <p>
+                  Pour nous confier la prise de vue, découvrez nos <Link href="/tarifs">prestations photo et vidéo</Link>.
                 </p>
               </div>
             </div>
@@ -194,19 +204,16 @@ export default function Home() {
           </div>
 
           <div className="mt-10 md:mt-16 border-t border-[#111]/30">
-            <RentalDetails title="Location par catégorie">
-              <div className="grid lg:grid-cols-[2fr_1fr] gap-8 lg:gap-16">
-                <RentalLinks />
-                <div className="lg:border-l lg:border-black/20 lg:pl-10">
-                  <h3 className="font-bold text-[#111] mb-3">Exemple pour une interview à deux</h3>
-                  {example.map(p => (
-                    <Link key={p.id} href={`/catalogue/${p.id}`} className="flex gap-4 justify-between py-2 hover:underline underline-offset-4">
-                      {label(p)}<span className="whitespace-nowrap">{formatEuro(p.pricePerDay)} €</span>
-                    </Link>
-                  ))}
-                  <p className="mt-3 pt-3 border-t border-black/20 font-bold">{formatEuro(budget(example).total)} € / jour</p>
-                  <p className="mt-1 text-xs leading-relaxed">Hors pied, lumière, stockage et livraison. Dates et connectique à confirmer.</p>
-                </div>
+            <RentalDetails title="Exemple de budget matériel">
+              <div className="max-w-lg">
+                <h3 className="font-bold text-[#111] mb-3">Exemple pour une interview à deux</h3>
+                {example.map(p => (
+                  <Link key={p.id} href={`/catalogue/${p.id}`} className="flex gap-4 justify-between py-2 hover:underline underline-offset-4">
+                    {label(p)}<span className="whitespace-nowrap">{formatEuro(p.pricePerDay)} €</span>
+                  </Link>
+                ))}
+                <p className="mt-3 pt-3 border-t border-black/20 font-bold">{formatEuro(budget(example).total)} € / jour</p>
+                <p className="mt-1 text-xs leading-relaxed">Hors pied, lumière, stockage et livraison. Dates et connectique à confirmer.</p>
               </div>
             </RentalDetails>
             <Link href="/preparer-tournage#interview" className="group flex items-center justify-between py-5 border-b border-[#111]/30 text-sm md:text-base font-semibold hover:text-neutral-600">

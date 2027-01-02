@@ -4,6 +4,7 @@ export type RentalGroup = {
   key: Product["category"];
   slug: string;
   label: string;
+  inlineLabel: string;
   title: string;
   summary: string;
   advice: [string, string][];
@@ -15,6 +16,7 @@ export type RentalGroup = {
 export const groups: RentalGroup[] = [
   {
     key: "cameras", slug: "cameras-appareils-photo", label: "Caméras et appareils photo",
+    inlineLabel: "caméras et appareils photo",
     title: "Location de caméra et d’appareil photo",
     summary: "Comparez les boîtiers Sony plein format, les caméras de poche DJI et les modèles Insta360 pour filmer en mouvement.",
     advice: [
@@ -27,6 +29,7 @@ export const groups: RentalGroup[] = [
   },
   {
     key: "objectifs", slug: "objectifs-photo", label: "Objectifs photo et vidéo",
+    inlineLabel: "objectifs",
     title: "Location d’objectifs photo et vidéo",
     summary: "Choisissez votre objectif selon la monture de votre boîtier, le recul disponible et la distance au sujet. Comparez les tarifs Sony, Sigma, Canon et Panasonic.",
     advice: [
@@ -39,6 +42,7 @@ export const groups: RentalGroup[] = [
   },
   {
     key: "eclairage", slug: "eclairage-photo-video", label: "Éclairage et flashs",
+    inlineLabel: "éclairages",
     title: "Location d’éclairage photo et vidéo",
     summary: "Flash de reportage, lumière continue, tube LED ou boîte à lumière. Distinguez la source lumineuse de ses accessoires avant de composer votre éclairage.",
     advice: [
@@ -51,6 +55,7 @@ export const groups: RentalGroup[] = [
   },
   {
     key: "stabilisation", slug: "stabilisateur-camera", label: "Stabilisateurs DJI",
+    inlineLabel: "stabilisateurs",
     title: "Location de stabilisateur caméra DJI",
     summary: "RS 3 Mini ou RS 3 pour votre hybride Sony, Canon ou Panasonic ? Commencez par additionner le poids du boîtier, de l’objectif et des accessoires fixés dessus.",
     advice: [
@@ -63,6 +68,7 @@ export const groups: RentalGroup[] = [
   },
   {
     key: "audio", slug: "micro-cravate", label: "Micros et prise de son",
+    inlineLabel: "micros",
     title: "Location de micro cravate et DJI Mic 2",
     summary: "Pour un entretien assis ou deux personnes en mouvement, comparez un micro cravate filaire et un système sans fil à deux émetteurs.",
     advice: [
@@ -75,6 +81,7 @@ export const groups: RentalGroup[] = [
   },
   {
     key: "drones", slug: "drone-dji", label: "Drones DJI",
+    inlineLabel: "drones DJI",
     title: "Location de drone DJI Mini",
     summary: "Comparez le DJI Mini 4 Pro et le Mini 5 Pro avec DJI RC 2 pour vos repérages et prises de vues aériennes en extérieur.",
     advice: [
@@ -87,6 +94,7 @@ export const groups: RentalGroup[] = [
   },
   {
     key: "accessoires", slug: "accessoires-photo-video", label: "Accessoires de tournage",
+    inlineLabel: "accessoires",
     title: "Location d’accessoires photo et vidéo",
     summary: "Filtre ND, trépied, cage et carte mémoire. Retrouvez les accessoires utiles pour compléter votre appareil photo ou votre caméra avant un tournage.",
     advice: [

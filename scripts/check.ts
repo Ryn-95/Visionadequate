@@ -3,7 +3,7 @@ import { JSDOM } from "jsdom";
 import { existsSync } from "node:fs";
 import { validate } from "./inventory";
 import { products } from "../src/data/products";
-import { groups } from "../src/data/rentals";
+import { groupPath, groups } from "../src/data/rentals";
 import { budget, bodies, interview, resolve, statusLabel, productPath, matchesQuery, conflicts, fit, minima, label, zoom } from "../src/lib/rental";
 import { formatEuro, quoteDuration, quoteTotals } from "../src/lib/pricing";
 import { SITE_URL, productJsonLd, productSeo } from "../src/lib/seo";
@@ -113,7 +113,14 @@ async function check() {
     assert(docs.has(productPath(p)));
   }
   for (const path of ["/", "/catalogue"]) {
-    for (const group of groups) assert(edges.get(path)!.has("/location/" + group.slug), path + " → " + group.slug);
+    for (const group of groups) {
+      const link = docs.get(path)!.querySelector('main a[href="' + groupPath(group) + '"]');
+      assert(link && edges.get(path)!.has(groupPath(group)), path + " → " + group.slug);
+      if (path === "/") {
+        assert.equal(link.closest("details"), null, group.slug + " doit être accessible directement");
+        assert.equal(link.textContent?.trim(), group.inlineLabel);
+      }
+    }
   }
   assert(edges.get("/")!.has("/preparer-tournage#interview"));
   for (const product of [camera, lens, mic]) assert(edges.get("/")!.has(productPath(product)));
