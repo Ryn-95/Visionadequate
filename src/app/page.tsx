@@ -1,8 +1,9 @@
 import { bodies, budget, interview, label, logistics, resolve, statusLabel } from "@/lib/rental";
 import { products } from "@/data/products";
-import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, Microscope, HeadphonesIcon, MapPin, Mail, PlayCircle, Settings, Box, Package, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, HeadphonesIcon, Box } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { RentalDetails } from "@/components/catalogue/RentalDetails";
 import { RentalLinks } from "@/components/catalogue/RentalLinks";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
@@ -15,31 +16,23 @@ export default function Home() {
       <Header variant="transparent" />
 
       <main className="pt-[72px] md:pt-[96px]">
-        <section className="px-6 md:px-12 py-10 lg:py-16">
-          <div className="max-w-[1550px] mx-auto grid md:grid-cols-[55fr_45fr] gap-5 md:gap-10 items-center">
-            <div className="relative z-10">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] mb-6">Garges-lès-Gonesse · Val-d’Oise (95)</p>
-              <h1 className="text-[10.6vw] md:text-[5.55vw] 2xl:text-[88px] font-black tracking-tighter leading-[0.94] uppercase">
-                Location de<br />matériel<br />photo &amp; vidéo.
+        <section className="grid md:grid-cols-2 items-center gap-8 md:gap-0 px-6 md:px-12 pt-8 pb-10 md:pt-12 md:pb-20 min-h-[calc(100svh-72px)] md:min-h-[min(75vw,calc(100svh-96px))]">
+          <div className="relative z-10 md:self-start md:pt-[min(5vh,4vw)]">
+            <p className="text-[15vw] sm:text-[12vw] md:text-[8vw] font-black tracking-tighter leading-[0.86] uppercase">
+              La norme <br />absolue.
+            </p>
+            <div className="mt-7 md:mt-10 flex flex-col items-start gap-6 xl:flex-row-reverse xl:justify-end xl:items-center xl:gap-8">
+              <h1 className="text-sm font-medium leading-relaxed text-[#555] max-w-xs">
+                Location de matériel photo et vidéo<br /> à <span className="whitespace-nowrap">Garges-lès-Gonesse (95).</span>
               </h1>
-              <p className="mt-6 text-base leading-relaxed text-neutral-700 max-w-lg">
-                Caméras Sony, objectifs, drones DJI et éclairage à la journée. Retrait sur rendez-vous dans le 95 ou livraison sur devis à Paris et en Île-de-France.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-5">
-                <Link href="/catalogue" className="inline-flex items-center gap-3 bg-[#111] text-white px-6 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333]">
-                  Tarifs de location <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link href="/preparer-tournage" className="font-bold text-sm underline underline-offset-4">Interview à deux · {formatEuro(budget(example).total)} €/jour ↗</Link>
-                <Link href="/photographe-mariage-val-doise" className="text-sm font-bold underline underline-offset-4">Photo et vidéo de mariage</Link>
-              </div>
-            </div>
-            <div className="relative h-[32vh] md:h-[54vh] max-h-[640px]">
-              <Image fill preload sizes="(max-width: 768px) 90vw, 43vw" src="/assets/materiels/9---rig.jpg"
-                alt="Rig de caméra cinéma proposé par Vision Adéquate" className="object-contain mix-blend-multiply" />
+              <Link href="/catalogue" className="group inline-flex items-center gap-3 bg-[#111] text-white px-7 py-4 md:px-8 md:py-5 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#333] transition-colors">
+                Accéder au catalogue <ArrowRight aria-hidden="true" size={16} className="motion-safe:group-hover:translate-x-1 transition-transform" />
+              </Link>
             </div>
           </div>
-          <div className="mt-6 md:mt-10 max-w-[1550px] mx-auto">
-            <RentalLinks />
+          <div className="relative h-[min(42svh,85vw)] [@media(max-height:650px)_and_(max-width:767px)]:h-[33svh] md:h-[min(70svh,46vw)]">
+            <Image fill preload sizes="(max-width: 767px) 90vw, 46vw" src="/assets/materiels/9---rig.jpg"
+              alt="Rig de caméra cinéma proposé par Vision Adéquate" className="object-contain mix-blend-multiply" />
           </div>
         </section>
 
@@ -74,7 +67,7 @@ export default function Home() {
                   Besoin de matériel ou d’une équipe pour votre tournage ?
                 </p>
                 <p>
-                  Pour tourner vous-même, comparez la <Link href="/catalogue/sony-fx3" className="underline">Sony FX3</Link>, l’<Link href="/catalogue/sony-a7siii" className="underline">A7S III</Link> et l’<Link href="/catalogue/sony-a7iv" className="underline">A7 IV</Link>. Pour confier les prises de vue à notre équipe, découvrez nos <Link href="/tarifs" className="underline">prestations photo et vidéo</Link>.
+                  Louez vos caméras Sony, objectifs, drones DJI et éclairages à la journée. Pour nous confier la prise de vue, découvrez nos <Link href="/tarifs" className="underline underline-offset-4">prestations photo et vidéo</Link>.
                 </p>
               </div>
             </div>
@@ -140,54 +133,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* NOUVELLE SECTION: CONDITIONS DE LOCATION */}
-        <section id="retrait" className="px-6 md:px-12 py-16 border-b border-[#111]">
-          <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-[0.9] mb-24 text-center">
-            Retrait et retour.
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border border-[#111]">
-            {[
-              {
-                num: "01",
-                icon: Package,
-                title: "Retrait du matériel",
-                desc: logistics.pickup + " " + logistics.schedule
-              },
-              {
-                num: "02",
-                icon: RotateCcw,
-                title: "Retour du matériel",
-                desc: "Prévoyez un état des lieux à la remise et au retour. " + logistics.terms
-              },
-              {
-                num: "03",
-                icon: ShieldCheck,
-                title: "Avant votre location",
-                desc: "Faites préciser le dépôt de garantie au devis et préparez votre attestation d’assurance. Confirmez la couverture du matériel avec l’agence avant le retrait."
-              }
-            ].map((service, i) => (
-              <div key={i} className="p-12 border-b md:border-b-0 md:border-r last:border-r-0 border-[#111] hover:bg-[#EBEBE6] transition-colors group">
-                <div className="flex justify-between items-center mb-12">
-                  <div className="text-[10px] font-bold text-[#111] uppercase tracking-[0.2em] opacity-50 group-hover:opacity-100 transition-opacity">
-                    {service.num}
-                  </div>
-                  <service.icon className="w-6 h-6 text-[#111] opacity-50 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <h3 className="text-2xl font-black uppercase tracking-tight mb-6">
-                  {service.title}
-                </h3>
-                <p className="text-sm font-medium text-[#555] leading-relaxed">
-                  {service.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-sm leading-relaxed">Depuis Sarcelles ou Paris, prévoyez le retrait à Garges-lès-Gonesse. Pour une livraison, indiquez le lieu de tournage et vos horaires dans le message. <a href="/documents/contrat-location.pdf" className="underline">Contrat (PDF)</a> · <a href="/documents/conditions-location.pdf" className="underline">Conditions (PDF)</a> · <Link href="/devis" className="underline">Préparer le devis</Link></p>
-        </section>
-
         {/* PRODUCT GRID - Blueprint Architectural Style */}
         <section className="px-6 md:px-12 py-16 border-b border-[#111]">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
             <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.9]">
               Sélection <br /> Technique
             </h2>
@@ -244,17 +192,52 @@ export default function Home() {
               </Link>
             ))}
           </div>
-        </section>
 
-        <section className="border-y border-black p-6 md:p-14 grid md:grid-cols-2 gap-6 items-center">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-black tracking-tighter uppercase">Interview à deux</h2>
-            <p className="my-4 text-sm">Exemple à la journée, hors pied, lumière, stockage et livraison. Dates et connectique à confirmer.</p>
-            {example.map(p => <Link key={p.id} href={`/catalogue/${p.id}`} className="flex border-t border-black/30 py-3 justify-between text-sm font-bold">{label(p)}<span>{formatEuro(p.pricePerDay)} €</span></Link>)}
-            <p className="text-3xl font-black my-5">{formatEuro(budget(example).total)} € / jour</p>
-            <Link href="/preparer-tournage#interview" className="underline font-bold">Comparer les trois boîtiers et choisir mes dates →</Link>
+          <div className="mt-10 md:mt-16 border-t border-[#111]/30">
+            <RentalDetails title="Location par catégorie">
+              <div className="grid lg:grid-cols-[2fr_1fr] gap-8 lg:gap-16">
+                <RentalLinks />
+                <div className="lg:border-l lg:border-black/20 lg:pl-10">
+                  <h3 className="font-bold text-[#111] mb-3">Exemple pour une interview à deux</h3>
+                  {example.map(p => (
+                    <Link key={p.id} href={`/catalogue/${p.id}`} className="flex gap-4 justify-between py-2 hover:underline underline-offset-4">
+                      {label(p)}<span className="whitespace-nowrap">{formatEuro(p.pricePerDay)} €</span>
+                    </Link>
+                  ))}
+                  <p className="mt-3 pt-3 border-t border-black/20 font-bold">{formatEuro(budget(example).total)} € / jour</p>
+                  <p className="mt-1 text-xs leading-relaxed">Hors pied, lumière, stockage et livraison. Dates et connectique à confirmer.</p>
+                </div>
+              </div>
+            </RentalDetails>
+            <Link href="/preparer-tournage#interview" className="group flex items-center justify-between py-5 border-b border-[#111]/30 text-sm md:text-base font-semibold hover:text-neutral-600">
+              Interview à deux
+              <span className="flex items-center gap-3">
+                <span className="hidden sm:inline text-sm font-medium text-[#555]">Comparer les budgets</span>
+                <ArrowUpRight aria-hidden="true" size={20} strokeWidth={1.5} className="motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" />
+              </span>
+            </Link>
+            <RentalDetails title="Retrait et retour" id="retrait">
+              <div className="grid md:grid-cols-3 gap-6 md:gap-12 pt-2">
+                <div>
+                  <h3 className="font-bold text-[#111] mb-2">Retrait et livraison</h3>
+                  <p>{logistics.pickup} Depuis Sarcelles ou Paris, prévoyez le retrait à Garges-lès-Gonesse. Pour une livraison, indiquez le lieu et les horaires du tournage.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-[#111] mb-2">Horaires et durée</h3>
+                  <p>{logistics.schedule} {logistics.terms}</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-[#111] mb-2">Avant votre location</h3>
+                  <p>Faites préciser le dépôt de garantie au devis et confirmez la couverture du matériel avec l’agence. Préparez votre attestation d’assurance et prévoyez un état des lieux au retrait et au retour.</p>
+                </div>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4 font-semibold text-[#111] underline underline-offset-4">
+                <a href="/documents/contrat-location.pdf">Contrat (PDF)</a>
+                <a href="/documents/conditions-location.pdf">Conditions (PDF)</a>
+                <Link href="/devis">Préparer le devis</Link>
+              </div>
+            </RentalDetails>
           </div>
-          <Image width={540} height={390} src={example[0].imageUrl} alt={label(example[0])} className="object-contain w-full max-h-80 mix-blend-multiply" />
         </section>
 
         {/* NOUVELLE SECTION: PORTFOLIO (Teaser) */}
@@ -325,7 +308,7 @@ export default function Home() {
 
       </main>
 
-      <Footer />
+      <Footer home />
     </div>
   );
 }

@@ -112,6 +112,11 @@ async function check() {
     }
     assert(docs.has(productPath(p)));
   }
+  for (const path of ["/", "/catalogue"]) {
+    for (const group of groups) assert(edges.get(path)!.has("/location/" + group.slug), path + " → " + group.slug);
+  }
+  assert(edges.get("/")!.has("/preparer-tournage#interview"));
+  for (const product of [camera, lens, mic]) assert(edges.get("/")!.has(productPath(product)));
   const planner=docs.get("/preparer-tournage")!;
   bodies.forEach((id,i)=>assert(compact(planner.querySelectorAll("#interview tbody tr")[i].textContent!).includes(amount(budget(resolve(interview(id))).total))));
   const reached=new Map([["/",0]]);

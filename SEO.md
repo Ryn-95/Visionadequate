@@ -24,6 +24,8 @@ Vérifier une intention différente, plusieurs références adaptées et une aid
 
 Le sitemap contient 51 URL sur https://www.visionadequate.fr avec l’accueil, le catalogue, les sept familles, les 38 fiches, le préparateur, les tarifs, le portfolio et le mariage. Les exemples de budget et les conditions sont accessibles en HTML initial. Les fragments #interview, #nuit, #mouvement, #selection, #choix et #retrait ciblent des sections. Pas de date de modification artificielle.
 
+L’accueil présente un accès principal au catalogue. Sous la sélection technique, « Location par catégorie » ouvre les sept guides et un exemple de budget. « Interview à deux » mène directement au comparateur. Dans le catalogue, les mêmes guides sont accessibles par « Guides ». Les volets HTML fonctionnent au clavier et sans JavaScript. La navigation vers /#retrait ouvre les conditions, y compris depuis une autre page. Les tests check et browser couvrent les destinations et l’ouverture de ces volets.
+
 Le devis personnel reste accessible et explorable avec noindex, follow, hors sitemap. Les PDF sont des documents annexes. Recherche, marque, monture, prix, tri, vue, dates et panier n’engendrent pas de liens à paramètres. Les paramètres externes tels que les UTM n’altèrent pas le contenu canonique. Les combinaisons sans résultat proposent une réinitialisation. Une route produit inconnue doit rendre 404. La protection de préversion relève de Vercel. Ne jamais soumettre ce domaine ou propager son en-tête noindex à la production.
 
 ## Recette reproductible
